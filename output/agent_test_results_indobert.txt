@@ -1,0 +1,38 @@
+USER: Halo TravelMate [intent=greeting, conf=0.27]
+TRAVELMATE:
+Halo! Saya TravelMate. Saya bisa mencari destinasi, memfilter kategori, dan membuat itinerary.
+------------------------------------------------------------
+USER: Carikan tempat wisata di Bandung [intent=search_destination, conf=0.96]
+TRAVELMATE:
+Belum ditemukan destinasi yang cocok. Dataset mungkin belum memuat kota tersebut atau tag lokasinya tidak lengkap.
+------------------------------------------------------------
+USER: Rekomendasi wisata pantai di Bali [intent=category_search, conf=0.99]
+TRAVELMATE:
+   destination category                       city province          address opening_hours entrance_fee  latitude  longitude                                   source_url
+Jimbaran Beach    beach South Kuta, Jimbaran, Bali      NaN Jl. Bukit Permai           NaN          NaN -8.780891 115.163925 https://www.openstreetmap.org/node/986320558
+------------------------------------------------------------
+USER: Buatkan itinerary 2 hari di Yogyakarta [intent=create_itinerary, conf=0.98]
+TRAVELMATE:
+Hari 1:
+- Museum Perjuangan Yogyakarta (museum)
+- Cemeti - Institute for Art and Society (gallery)
+- Tugu Pal Putih Yogyakarta (monument)
+Hari 2:
+- Ruang Terbuka Hijau (park)
+- Gong Perdamaian (attraction)
+- Galeri Lorong (museum)
+------------------------------------------------------------
+USER: Apa yang bisa kamu lakukan? [intent=search_destination, conf=0.26]
+TRAVELMATE:
+     destination  category city province address opening_hours entrance_fee   latitude  longitude                                    source_url
+     Murray Hill      peak  NaN      NaN     NaN           NaN          NaN -10.483399 105.582337  https://www.openstreetmap.org/node/358669115
+     Smith Point viewpoint  NaN      NaN     NaN           NaN          NaN -10.428387 105.663105  https://www.openstreetmap.org/node/358671249
+ Gunung Kamuning      peak  NaN      NaN     NaN           NaN          NaN  -7.633333 107.833333 https://www.openstreetmap.org/node/1070159325
+    Gunung Kasur      peak  NaN      NaN     NaN           NaN          NaN  -7.516667 107.733333 https://www.openstreetmap.org/node/1070159685
+ Pasir Cigorowek      peak  NaN      NaN     NaN           NaN          NaN  -7.516667 107.533333 https://www.openstreetmap.org/node/1070161006
+      Pasir Pari      peak  NaN      NaN     NaN           NaN          NaN  -7.616667 107.983333 https://www.openstreetmap.org/node/1070167645
+Gunung Tenjolaut      peak  NaN      NaN     NaN           NaN          NaN  -7.500000 107.983333 https://www.openstreetmap.org/node/1070171063
+    Pasir Nagara      peak  NaN      NaN     NaN           NaN          NaN  -7.566667 107.933333 https://www.openstreetmap.org/node/1070173991
+  Gunung Lancang      peak  NaN      NaN     NaN           NaN          NaN  -7.550000 107.866667 https://www.openstreetmap.org/node/1070177626
+     Gunung Wiri      peak  NaN      NaN     NaN           NaN          NaN  -7.550000 107.766667 https://www.openstreetmap.org/node/1070178437
+------------------------------------------------------------
