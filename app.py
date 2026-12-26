@@ -13,7 +13,6 @@ st.set_page_config(
 
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 DATA_CLEAN_PATH = os.path.join(BASE_DIR, "output", "datasets", "travel_destinations_clean.csv")
-INTENTS_PATH = os.path.join(BASE_DIR, "output", "datasets", "travel_intents.csv")
 TFIDF_MODEL_PATH = os.path.join(BASE_DIR, "output", "models", "travelmate_intent_model.joblib")
 INDOBERT_MODEL_DIR = os.path.join(BASE_DIR, "output", "models", "indobert_intent_model")
 PLOT_CATEGORIES_PATH = os.path.join(BASE_DIR, "output", "plots", "top_15_categories.png")
@@ -30,12 +29,46 @@ CATEGORY_SYNONYMS = {
     "pegunungan": ["pegunungan", "peak", "viewpoint", "volcano", "gunung"],
 }
 
-KNOWN_PLACES = [
-    "Jakarta", "Bandung", "Yogyakarta", "Surabaya", "Bali", "Lombok",
-    "Medan", "Padang", "Palembang", "Semarang", "Malang", "Makassar",
-    "Balikpapan", "Pontianak", "Manado", "Banyuwangi", "Labuan Bajo",
-    "Solo", "Surakarta", "Batu", "Ubud", "Kuta", "Jimbaran", "Canggu",
-]
+# Bounding box koordinat kota/wilayah agar destinasi tidak pernah terlewat meski tag addr:city kosong
+CITY_BBOXES = {
+    "Bandung": (-7.08, 107.45, -6.75, 107.82),
+    "Jakarta": (-6.38, 106.68, -6.08, 106.98),
+    "Bogor": (-6.75, 106.68, -6.48, 107.02),
+    "Yogyakarta": (-8.02, 110.22, -7.62, 110.55),
+    "Semarang": (-7.15, 110.25, -6.92, 110.52),
+    "Solo": (-7.65, 110.75, -7.50, 110.90),
+    "Malang": (-8.15, 112.48, -7.82, 112.78),
+    "Surabaya": (-7.36, 112.60, -7.18, 112.85),
+    "Banyuwangi": (-8.65, 113.95, -7.95, 114.48),
+    "Bali": (-8.85, 114.42, -8.05, 115.72),
+    "Lombok": (-8.98, 115.82, -8.18, 116.78),
+    "Labuan Bajo": (-8.78, 119.65, -8.35, 120.10),
+    "Medan": (3.40, 98.52, 3.78, 98.82),
+    "Danau Toba": (2.30, 98.45, 2.95, 99.15),
+    "Padang": (-1.10, 100.28, -0.78, 100.50),
+    "Palembang": (-3.08, 104.65, -2.88, 104.88),
+    "Batam": (0.95, 103.88, 1.22, 104.18),
+    "Makassar": (-5.24, 119.36, -5.04, 119.55),
+    "Manado": (1.38, 124.75, 1.62, 124.95),
+    "Balikpapan": (-1.32, 116.72, -1.10, 117.02),
+    "Pontianak": (-0.12, 109.25, 0.05, 109.42),
+    "Raja Ampat": (-1.20, 129.80, 0.25, 131.30),
+}
+
+CITY_ALIASES = {
+    "jogja": "Yogyakarta",
+    "jogjakarta": "Yogyakarta",
+    "yogya": "Yogyakarta",
+    "surakarta": "Solo",
+    "pulau dewata": "Bali",
+    "denpasar": "Bali",
+    "ubud": "Bali",
+    "kuta": "Bali",
+    "batu": "Malang",
+    "toba": "Danau Toba",
+}
+
+KNOWN_PLACES = list(CITY_BBOXES.keys()) + list(CITY_ALIASES.keys())
 
 
 @st.cache_data
@@ -74,7 +107,10 @@ def normalize_query(text: str) -> str:
 
 def extract_city(text: str):
     q = normalize_query(text)
-    for place in KNOWN_PLACES:
+    for alias, canonical in CITY_ALIASES.items():
+        if re.search(rf"\b{re.escape(alias)}\b", q):
+            return canonical
+    for place in CITY_BBOXES:
         if place.lower() in q:
             return place
     return None
@@ -83,7 +119,7 @@ def extract_city(text: str):
 def extract_category(text: str):
     q = normalize_query(text)
     for category, words in CATEGORY_SYNONYMS.items():
-        if any(word in q for word in words):
+        if any(re.search(rf"\b{re.escape(word)}\b", q) or word in q for word in words):
             return category
     return None
 
@@ -94,23 +130,34 @@ def search_destinations(df: pd.DataFrame, city=None, category=None, keyword=None
     result = df.copy()
 
     if city:
-        city_mask = result["city"].fillna("").str.contains(city, case=False, regex=False)
-        province_mask = result["province"].fillna("").str.contains(city, case=False, regex=False)
-        address_mask = result["address"].fillna("").str.contains(city, case=False, regex=False)
-        combined = result[city_mask | province_mask | address_mask]
-        if combined.empty:
-            dest_mask = result["destination"].fillna("").str.contains(city, case=False, regex=False)
-            combined = result[dest_mask]
-        result = combined
+        canonical_city = CITY_ALIASES.get(city.lower(), city)
+        text_mask = (
+            result["city"].fillna("").str.contains(canonical_city, case=False, regex=False)
+            | result["province"].fillna("").str.contains(canonical_city, case=False, regex=False)
+            | result["address"].fillna("").str.contains(canonical_city, case=False, regex=False)
+            | result["destination"].fillna("").str.contains(canonical_city, case=False, regex=False)
+        )
+        if canonical_city in CITY_BBOXES and {"latitude", "longitude"}.issubset(result.columns):
+            s, w, n, e = CITY_BBOXES[canonical_city]
+            geo_mask = result["latitude"].between(s, n) & result["longitude"].between(w, e)
+            result = result[text_mask | geo_mask]
+        else:
+            result = result[text_mask]
 
     if category:
         cat = category.lower()
         terms = CATEGORY_SYNONYMS.get(cat, [cat])
         cat_series = result["category"].fillna("").str.lower()
         desc_series = result["description"].fillna("").str.lower()
+        dest_series = result["destination"].fillna("").str.lower()
         mask = pd.Series(False, index=result.index)
         for term in terms:
-            mask = mask | cat_series.str.contains(term, regex=False) | desc_series.str.contains(term, regex=False)
+            mask = (
+                mask
+                | cat_series.str.contains(term, regex=False)
+                | desc_series.str.contains(term, regex=False)
+                | dest_series.str.contains(term, regex=False)
+            )
         result = result[mask]
 
     if keyword:
@@ -173,80 +220,121 @@ def predict_intent(user_text: str, backend: str, tfidf_model, ib_tokenizer, ib_m
     return "unknown", 0.0
 
 
-def run_agent(user_text: str, df: pd.DataFrame, backend: str, tfidf_model, ib_tokenizer, ib_model):
+def run_conversational_agent(user_text: str, df: pd.DataFrame, backend: str, tfidf_model, ib_tokenizer, ib_model, ctx: dict):
     if df.empty:
-        return "Dataset destinasi belum tersedia.", pd.DataFrame(), "error", 0.0
+        return "Dataset destinasi belum tersedia.", pd.DataFrame(), "error", 0.0, ctx
 
+    q = normalize_query(user_text)
     intent, confidence = predict_intent(user_text, backend, tfidf_model, ib_tokenizer, ib_model)
-    city = extract_city(user_text)
-    category = extract_category(user_text)
 
-    if confidence < 0.25:
+    mentioned_city = extract_city(user_text)
+    mentioned_category = extract_category(user_text)
+    days_match = re.search(r"(\d+)\s*hari", q)
+    wants_itinerary = (
+        intent == "create_itinerary"
+        or any(w in q for w in ["itinerary", "jadwal", "rencana perjalanan", "rundown"])
+        or (days_match is not None)
+    )
+    declines = any(w in q for w in ["tidak", "nggak", "gak usah", "enggak", "cukup", "itu aja", "sudah"])
+
+    # Update konteks percakapan agar ngalir antar-giliran
+    if mentioned_city:
+        ctx["city"] = mentioned_city
+        # Reset kategori jika user berpindah ke kota baru tanpa menyebut kategori
+        if not mentioned_category:
+            ctx["category"] = None
+    if mentioned_category:
+        ctx["category"] = mentioned_category
+
+    active_city = ctx.get("city")
+    active_category = ctx.get("category")
+
+    # Jika user menolak tawaran lanjutan (mis. tidak perlu itinerary/kategori)
+    if declines and not mentioned_city and not mentioned_category and not wants_itinerary:
+        return "Siap! Kalau nanti butuh rekomendasi kota lain atau mau tanya tempat tertentu, kabari aja ya.", pd.DataFrame(), intent, confidence, ctx
+
+    # Sapaan / terima kasih / bantuan (tanpa kota/kategori)
+    if intent == "greeting" and not mentioned_city and not mentioned_category:
+        return "Halo! 👋 Lagi pengen jalan-jalan ke kota mana nih?", pd.DataFrame(), intent, confidence, ctx
+
+    if intent == "thanks" and not mentioned_city and not mentioned_category:
+        return "Sama-sama! Semoga liburannya seru ya.", pd.DataFrame(), intent, confidence, ctx
+
+    if intent == "help" and not mentioned_city and not mentioned_category:
         return (
-            f"Saya belum yakin memahami permintaan itu (confidence {confidence:.2f}). "
-            "Coba sebutkan kota atau jenis wisata, misalnya: *'wisata pantai di Bali'* atau *'itinerary 2 hari di Yogyakarta'*.",
+            "Kamu bisa langsung sebutin nama kota tujuanmu, misalnya *'Bandung'*, *'Bali'*, atau *'Yogyakarta'* — nanti kita lanjutin pelan-pelan dari situ.",
             pd.DataFrame(),
             intent,
             confidence,
+            ctx,
         )
 
-    if intent == "greeting":
-        return (
-            "Halo! Saya **AI TravelMate**. Saya bisa membantu mencari destinasi wisata di Indonesia, "
-            "memfilter kategori (pantai, alam, museum, sejarah, keluarga), dan menyusun itinerary perjalanan.",
-            pd.DataFrame(),
-            intent,
-            confidence,
-        )
-    if intent == "thanks":
-        return "Sama-sama! Semoga perjalananmu menyenangkan.", pd.DataFrame(), intent, confidence
-    if intent == "help":
-        return (
-            "Kamu bisa mencoba pertanyaan seperti:\n"
-            "- *Rekomendasi wisata pantai di Bali*\n"
-            "- *Buatkan itinerary 2 hari di Yogyakarta*\n"
-            "- *Carikan wisata museum di Yogyakarta*",
-            pd.DataFrame(),
-            intent,
-            confidence,
-        )
-    if intent == "create_itinerary":
-        match = re.search(r"(\d+)\s*hari", normalize_query(user_text))
-        days = int(match.group(1)) if match else 2
-        text_out, chosen_df = create_itinerary(df, city=city, days=days, category=category)
-        return text_out, chosen_df, intent, confidence
+    # Jika user meminta itinerary (baik langsung maupun sebagai lanjutan dari kota sebelumnya)
+    if wants_itinerary:
+        days = int(days_match.group(1)) if days_match else 2
+        if not active_city:
+            return (
+                f"Boleh! Mau dibuatkan itinerary **{days} hari** untuk kota mana?",
+                pd.DataFrame(),
+                "create_itinerary",
+                confidence,
+                ctx,
+            )
+        text_out, chosen_df = create_itinerary(df, city=active_city, days=days, category=active_category)
+        header = f"Ini rencana perjalanan **{days} hari** di **{active_city}**"
+        if active_category:
+            header += f" (kategori **{active_category}**)"
+        return header + ":\n\n" + text_out, chosen_df, "create_itinerary", confidence, ctx
 
-    if intent in ["search_destination", "category_search", "budget_recommendation"]:
-        results = search_destinations(df, city=city, category=category, limit=12)
+    # Jika user menyebut kota atau kategori (atau keduanya)
+    if mentioned_city or mentioned_category or intent in ["search_destination", "category_search", "budget_recommendation"]:
+        if not active_city and not active_category:
+            return "Boleh, mau cari destinasi di kota mana nih?", pd.DataFrame(), intent, confidence, ctx
+
+        results = search_destinations(df, city=active_city, category=active_category, limit=12)
         if results.empty:
             return (
-                "Belum ditemukan destinasi yang cocok di dataset untuk kombinasi lokasi/kategori tersebut. "
-                "Coba kata kunci lain seperti **Bali**, **Yogyakarta**, atau **Lombok**.",
+                f"Belum ditemukan destinasi yang cocok untuk {active_city or ''} {active_category or ''}. Coba kota atau kategori lain ya.",
                 pd.DataFrame(),
                 intent,
                 confidence,
+                ctx,
             )
-        summary = f"Ditemukan **{len(results)}** destinasi yang cocok"
-        if city:
-            summary += f" di sekitar **{city}**"
-        if category:
-            summary += f" (kategori **{category}**)"
-        return summary + ":", results, intent, confidence
 
+        msg = f"Ini beberapa rekomendasi tempat wisata"
+        if active_city:
+            msg += f" di **{active_city}**"
+        if active_category:
+            msg += f" dengan kategori **{active_category}**"
+        msg += f" ({len(results)} tempat ditampilkan):"
+
+        # Tanyakan secara natural sebagai langkah lanjutan
+        if active_city and not active_category:
+            msg += "\n\nApakah ingin difilter ke **kategori** tertentu (misalnya *alam, pantai, kuliner, sejarah, keluarga*), atau mau sekalian dibuatkan **itinerary**?"
+        elif active_city and active_category:
+            msg += "\n\nMau sekalian saya susunkan **itinerary** perjalanannya, atau cari kategori lain?"
+
+        return msg, results, intent, confidence, ctx
+
+    # Info destinasi spesifik
     if intent == "destination_info":
-        q = normalize_query(user_text)
         mask = df["destination"].fillna("").str.lower().apply(lambda name: bool(name) and name in q)
         results = df[mask].head(5)
-        if results.empty:
-            return (
-                "Nama destinasi belum ditemukan di dataset. Coba gunakan nama tempat yang lebih spesifik.",
-                pd.DataFrame(),
-                intent,
-                confidence,
-            )
-        return f"Informasi destinasi yang ditemukan ({len(results)} hasil):", results, intent, confidence
+        if not results.empty:
+            return f"Informasi destinasi yang ditemukan ({len(results)} hasil):", results, intent, confidence, ctx
 
-    return "Coba tanyakan destinasi wisata, kategori wisata, atau pembuatan itinerary.", pd.DataFrame(), intent, confidence
+    # Fallback pencarian kata kunci bebas di nama destinasi
+    kw_results = search_destinations(df, keyword=user_text, limit=10)
+    if not kw_results.empty:
+        return f"Saya menemukan {len(kw_results)} tempat yang cocok dengan pencarianmu:", kw_results, intent, confidence, ctx
+
+    return (
+        "Boleh ceritakan kota mana yang ingin kamu kunjungi? Misalnya *Bandung*, *Bali*, atau *Yogyakarta*.",
+        pd.DataFrame(),
+        intent,
+        confidence,
+        ctx,
+    )
 
 
 # --- Load Resources ---
@@ -270,9 +358,15 @@ else:
     selected_backend = "Unavailable"
     st.sidebar.error("Model intent belum ditemukan di output/models/.")
 
+if st.sidebar.button("🔄 Reset Percakapan"):
+    st.session_state.pop("messages", None)
+    st.session_state.pop("chat_ctx", None)
+    st.rerun()
+
 st.sidebar.markdown("---")
 st.sidebar.metric("Total Destinasi", f"{len(destinations_df):,}" if not destinations_df.empty else "0")
 if not destinations_df.empty:
+    st.sidebar.metric("Kota / Wilayah", destinations_df["city"].nunique())
     st.sidebar.metric("Kategori Unik", destinations_df["category"].nunique())
 st.sidebar.markdown(
     "**Sumber Data:** OpenStreetMap (Overpass API) © OpenStreetMap contributors (ODbL)."
@@ -294,11 +388,14 @@ tab_chat, tab_explore, tab_itinerary, tab_eval = st.tabs([
 
 # --- TAB 1: Chat Assistant ---
 with tab_chat:
+    if "chat_ctx" not in st.session_state:
+        st.session_state.chat_ctx = {"city": None, "category": None, "days": None}
+
     if "messages" not in st.session_state:
         st.session_state.messages = [
             {
                 "role": "assistant",
-                "content": "Halo! Saya **AI TravelMate**. Mau cari wisata di mana atau buat itinerary berapa hari?",
+                "content": "Halo! 👋 Lagi pengen jalan-jalan ke kota mana nih?",
                 "df": None,
                 "meta": None,
             }
@@ -306,14 +403,14 @@ with tab_chat:
 
     sample_cols = st.columns(4)
     sample_prompts = [
-        "Rekomendasi wisata pantai di Bali",
-        "Buatkan itinerary 2 hari di Yogyakarta",
-        "Wisata museum di Yogyakarta",
-        "Apa yang bisa kamu lakukan?",
+        "Bandung",
+        "Bali",
+        "Yogyakarta",
+        "Jakarta",
     ]
     clicked_prompt = None
     for col, prompt_text in zip(sample_cols, sample_prompts):
-        if col.button(prompt_text, use_container_width=True):
+        if col.button(f"📍 {prompt_text}", use_container_width=True):
             clicked_prompt = prompt_text
 
     for msg in st.session_state.messages:
@@ -328,15 +425,22 @@ with tab_chat:
                     if not map_df.empty:
                         st.map(map_df)
 
-    user_prompt = st.chat_input("Tanyakan destinasi, kategori wisata, atau itinerary...") or clicked_prompt
+    user_prompt = st.chat_input("Tulis tujuanmu atau ngobrol santai aja...") or clicked_prompt
     if user_prompt:
         st.session_state.messages.append({"role": "user", "content": user_prompt, "df": None, "meta": None})
         with st.chat_message("user"):
             st.markdown(user_prompt)
 
-        reply_text, reply_df, intent, conf = run_agent(
-            user_prompt, destinations_df, selected_backend, tfidf_model, ib_tokenizer, ib_model
+        reply_text, reply_df, intent, conf, new_ctx = run_conversational_agent(
+            user_prompt,
+            destinations_df,
+            selected_backend,
+            tfidf_model,
+            ib_tokenizer,
+            ib_model,
+            st.session_state.chat_ctx,
         )
+        st.session_state.chat_ctx = new_ctx
         meta_info = f"Model: `{selected_backend}` | Intent: `{intent}` | Confidence: `{conf:.2f}`"
         st.session_state.messages.append({
             "role": "assistant",
@@ -361,12 +465,12 @@ with tab_explore:
     else:
         c1, c2, c3 = st.columns(3)
         with c1:
-            city_filter = st.text_input("Filter Kota / Provinsi / Alamat", placeholder="Contoh: Bali, Yogyakarta, Lombok")
+            city_filter = st.text_input("Filter Kota / Provinsi / Alamat", placeholder="Contoh: Bandung, Bali, Yogyakarta, Jakarta")
         with c2:
             cat_options = ["Semua"] + list(CATEGORY_SYNONYMS.keys()) + sorted(destinations_df["category"].dropna().unique().tolist())
             cat_filter = st.selectbox("Filter Kategori", cat_options)
         with c3:
-            kw_filter = st.text_input("Kata Kunci Nama / Deskripsi", placeholder="Contoh: pantai, candi, gunung")
+            kw_filter = st.text_input("Kata Kunci Nama / Deskripsi", placeholder="Contoh: pantai, candi, gunung, taman")
 
         limit_rows = st.slider("Maksimal hasil ditampilkan", 5, 100, 25)
         filtered = search_destinations(
@@ -397,7 +501,7 @@ with tab_itinerary:
     st.subheader("Susun Rencana Perjalanan Sederhana")
     ic1, ic2, ic3 = st.columns(3)
     with ic1:
-        itin_city = st.text_input("Kota / Wilayah Tujuan", value="Yogyakarta")
+        itin_city = st.text_input("Kota / Wilayah Tujuan", value="Bandung")
     with ic2:
         itin_cat = st.selectbox("Kategori Wisata (Opsional)", ["Semua"] + list(CATEGORY_SYNONYMS.keys()))
     with ic3:
