@@ -209,7 +209,8 @@ def run_tests():
     sc8 = new_chat()
     _, _, _, _, sc8 = ask(sc8, "Buat itinerary 2 hari di Bandung")
     reply, out_df, _, _, sc8 = ask(sc8, "Hari pertama 2 gunung dan hari kedua 1 sejarah.")
-    assert len(sc8["itinerary"][1]) == 2 and len(sc8["itinerary"][2]) == 1
+    assert sum(1 for x in sc8["itinerary"][1] if x["category"] in ("peak", "viewpoint", "volcano")) == 2
+    assert any(x["category"] in ("monument", "memorial", "archaeological_site", "castle", "ruins", "fort", "historic") for x in sc8["itinerary"][2])
 
     # C9. Mempertahankan hari yang tidak disebutkan (3 hari, ubah Hari 2 saja -> Hari 1 & 3 utuh)
     sc9 = new_chat()
@@ -275,7 +276,83 @@ def run_tests():
     reply, out_df, _, _, sq7 = ask(sq7, "Hari 1 satu tempat, hari 2 dua tempat.")
     assert len(sq7["itinerary"][1]) == 1 and len(sq7["itinerary"][2]) == 2
 
-    print(f"ALL 40 AUTOMATED SCENARIO TESTS PASSED! (Backend: {backend})")
+    # === 5 MANDATORY CATEGORY-SPECIFIC QUANTITY CONSTRAINT TESTS ===
+    # K1. Exact bug report: Hari 1 has [Gunung Leutik (peak), Dago Car Free Day (attraction), Gunung Canggok (peak)]
+    # User says "1 gunung saja" -> Gunung Canggok removed, Dago Car Free Day PRESERVED!
+    sk1 = new_chat()
+    sk1["location"] = "Bandung"
+    sk1["duration_days"] = 1
+    sk1["itinerary"] = {
+        1: [
+            {"osm_id": "node/1", "destination": "Gunung Leutik", "category": "peak", "city": "Bandung"},
+            {"osm_id": "node/2", "destination": "Dago Car Free Day", "category": "attraction", "city": "Bandung"},
+            {"osm_id": "node/3", "destination": "Gunung Canggok", "category": "peak", "city": "Bandung"},
+        ]
+    }
+    reply, out_df, intent, _, sk1 = ask(sk1, "1 gunung saja")
+    assert intent == "modify_itinerary"
+    names_k1 = [x["destination"] for x in sk1["itinerary"][1]]
+    assert names_k1 == ["Gunung Leutik", "Dago Car Free Day"], f"K1 failed: {names_k1}"
+
+    # K2. "2 gunung saja" -> 2 gunung kept/fetched AND non-gunung preserved
+    sk2 = new_chat()
+    sk2["location"] = "Bandung"
+    sk2["duration_days"] = 1
+    sk2["itinerary"] = {
+        1: [
+            {"osm_id": "node/1", "destination": "Gunung Leutik", "category": "peak", "city": "Bandung"},
+            {"osm_id": "node/2", "destination": "Dago Car Free Day", "category": "attraction", "city": "Bandung"},
+        ]
+    }
+    reply, out_df, intent, _, sk2 = ask(sk2, "2 gunung saja")
+    names_k2 = [x["destination"] for x in sk2["itinerary"][1]]
+    assert "Dago Car Free Day" in names_k2, "K2: Dago Car Free Day must be preserved!"
+    assert len(sk2["itinerary"][1]) == 3, f"K2 expected 2 gunung + 1 non-gunung = 3, got {len(sk2['itinerary'][1])}"
+
+    # K3. "Hari 1 hanya 1 gunung dan hari 2 hanya 2 gunung" -> preserves other categories on both days
+    sk3 = new_chat()
+    sk3["location"] = "Bandung"
+    sk3["duration_days"] = 2
+    sk3["itinerary"] = {
+        1: [
+            {"osm_id": "node/1", "destination": "Gunung Leutik", "category": "peak", "city": "Bandung"},
+            {"osm_id": "node/2", "destination": "Dago Car Free Day", "category": "attraction", "city": "Bandung"},
+            {"osm_id": "node/3", "destination": "Gunung Canggok", "category": "peak", "city": "Bandung"},
+        ],
+        2: [
+            {"osm_id": "node/4", "destination": "Museum Geologi", "category": "museum", "city": "Bandung"},
+            {"osm_id": "node/5", "destination": "Gunung Karang", "category": "peak", "city": "Bandung"},
+            {"osm_id": "node/6", "destination": "Gunung Gadung", "category": "peak", "city": "Bandung"},
+            {"osm_id": "node/7", "destination": "Gunung Kerud", "category": "peak", "city": "Bandung"},
+        ],
+    }
+    reply, out_df, intent, _, sk3 = ask(sk3, "Hari 1 hanya 1 gunung dan hari 2 hanya 2 gunung")
+    h1_names = [x["destination"] for x in sk3["itinerary"][1]]
+    h2_names = [x["destination"] for x in sk3["itinerary"][2]]
+    assert h1_names == ["Gunung Leutik", "Dago Car Free Day"], f"K3 H1 failed: {h1_names}"
+    assert "Museum Geologi" in h2_names and len(h2_names) == 3, f"K3 H2 failed: {h2_names}"
+
+    # K4. "Semua kategori cukup 1 destinasi" -> 1 per category per day
+    sk4 = new_chat()
+    sk4["location"] = "Bandung"
+    sk4["duration_days"] = 1
+    sk4["itinerary"] = {
+        1: [
+            {"osm_id": "node/1", "destination": "Gunung Leutik", "category": "peak", "city": "Bandung"},
+            {"osm_id": "node/2", "destination": "Dago Car Free Day", "category": "attraction", "city": "Bandung"},
+            {"osm_id": "node/3", "destination": "Gunung Canggok", "category": "peak", "city": "Bandung"},
+            {"osm_id": "node/4", "destination": "Museum Geologi", "category": "museum", "city": "Bandung"},
+        ]
+    }
+    reply, out_df, intent, _, sk4 = ask(sk4, "Semua kategori cukup 1 destinasi")
+    names_k4 = [x["destination"] for x in sk4["itinerary"][1]]
+    assert names_k4 == ["Gunung Leutik", "Dago Car Free Day", "Museum Geologi"], f"K4 failed: {names_k4}"
+
+    # K5. "Semua destinasi cukup 1 saja" -> entire itinerary limited to 1 destination overall
+    reply, out_df, intent, _, sk3 = ask(sk3, "Semua destinasi cukup 1 saja")
+    assert len(out_df) == 1, f"K5 expected 1 total destination, got {len(out_df)}"
+
+    print(f"ALL 45 AUTOMATED SCENARIO TESTS PASSED! (Backend: {backend})")
 
 
 if __name__ == "__main__":

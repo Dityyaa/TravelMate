@@ -10,6 +10,9 @@ from .itinerary_manager import (
     shorten_itinerary,
     set_day_category,
     set_destination_count,
+    apply_category_quantity_constraint,
+    apply_each_category_limit,
+    apply_total_itinerary_limit,
     add_to_itinerary,
     remove_from_itinerary,
     replace_in_itinerary,
@@ -182,27 +185,76 @@ class TravelMateAgent:
                     req_count = rule.get("destination_count")
 
                     if op == "set_destination_count" and req_count is not None:
-                        new_itin, info = set_destination_count(
-                            self.df,
-                            new_itin,
-                            day_number=d_num,
-                            count=req_count,
-                            location=loc,
-                            categories=rule_cats,
-                            budget=budget,
-                            exclude=excl,
-                        )
-                        actual = len(new_itin.get(d_num, []))
-                        cat_label = f" kategori **{', '.join(rule_cats)}**" if rule_cats else ""
-                        change_notes.append(f"Hari {d_num} diatur menjadi **{actual} destinasi**{cat_label}")
-                        if info["shortfall"] > 0:
-                            shortfalls.append(
-                                f"Hari {d_num} hanya tersedia **{actual}** dari **{req_count}** destinasi yang diminta di dataset"
+                        rule_specific_cats = rule.get("categories") or []
+                        if rule_specific_cats:
+                            # Category-specific quantity constraint: preserve other categories on this day!
+                            for r_cat in rule_specific_cats:
+                                new_itin, c_info = apply_category_quantity_constraint(
+                                    self.df,
+                                    new_itin,
+                                    day_number=d_num,
+                                    category=r_cat,
+                                    requested_count=req_count,
+                                    location=loc,
+                                    budget=budget,
+                                    exclude=excl,
+                                )
+                                d_stat = c_info["days"].get(d_num, {})
+                                actual_c = d_stat.get("actual_category_count", 0)
+                                change_notes.append(
+                                    f"Hari {d_num} kategori **{r_cat}** diatur menjadi **{actual_c} destinasi** (kategori lain tetap dipertahankan)"
+                                )
+                                if d_stat.get("shortfall", 0) > 0:
+                                    shortfalls.append(
+                                        f"Hari {d_num} kategori {r_cat} hanya tersedia **{actual_c}** dari **{req_count}** destinasi"
+                                    )
+                        else:
+                            new_itin, info = set_destination_count(
+                                self.df,
+                                new_itin,
+                                day_number=d_num,
+                                count=req_count,
+                                location=loc,
+                                categories=cats,
+                                budget=budget,
+                                exclude=excl,
                             )
+                            actual = len(new_itin.get(d_num, []))
+                            change_notes.append(f"Hari {d_num} diatur menjadi **{actual} destinasi**")
+                            if info["shortfall"] > 0:
+                                shortfalls.append(
+                                    f"Hari {d_num} hanya tersedia **{actual}** dari **{req_count}** destinasi yang diminta di dataset"
+                                )
                     else:
                         new_itin = set_day_category(self.df, new_itin, d_num, rule_cats, loc, budget, excl)
                         cat_str = ", ".join(rule_cats) if rule_cats else "campuran"
                         change_notes.append(f"Hari {d_num} difokuskan ke kategori **{cat_str}** ({len(new_itin.get(d_num, []))} destinasi)")
+            elif slots.get("quantity_scope") == "all_categories_each":
+                req_cnt = slots.get("requested_count") or 1
+                new_itin = apply_each_category_limit(new_itin, count=req_cnt)
+                change_notes.append(f"Setiap kategori dibatasi maksimal **{req_cnt} destinasi** per hari")
+            elif slots.get("quantity_scope") == "total_itinerary":
+                req_cnt = slots.get("requested_count") or 1
+                new_itin = apply_total_itinerary_limit(new_itin, total_count=req_cnt)
+                change_notes.append(f"Seluruh itinerary dibatasi menjadi **{len(itinerary_to_dataframe(new_itin))} destinasi** secara keseluruhan")
+            elif slots.get("quantity_scope") == "category" and slots.get("categories"):
+                req_cnt = slots.get("requested_count") or 1
+                target_day = slots.get("day_number")
+                for r_cat in slots["categories"]:
+                    new_itin, c_info = apply_category_quantity_constraint(
+                        self.df,
+                        new_itin,
+                        day_number=target_day,
+                        category=r_cat,
+                        requested_count=req_cnt,
+                        location=loc,
+                        budget=budget,
+                        exclude=excl,
+                    )
+                scope_lbl = f"Hari {target_day}" if target_day else "setiap hari"
+                change_notes.append(
+                    f"Kategori **{', '.join(slots['categories'])}** pada {scope_lbl} dibatasi menjadi **{req_cnt} destinasi** (destinasi kategori lain tetap dipertahankan)"
+                )
             else:
                 day_num = slots.get("day_number") or 1
                 day_cats = slots.get("categories") or cats

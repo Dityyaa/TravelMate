@@ -85,8 +85,16 @@ def resolve_intent(
     has_itin = bool(state.get("itinerary"))
     cur_days = state.get("duration_days") or (len(state["itinerary"]) if has_itin else 0)
 
-    # 0. Day-specific or all-days count/category modification (highest priority when itinerary is active)
-    if has_itin and slots.get("day_rules"):
+    # 0. Day-specific or category-specific quantity modification on active itinerary
+    if has_itin and (
+        slots.get("day_rules")
+        or (
+            slots.get("quantity_scope") in ("category", "all_categories_each", "total_itinerary")
+            and slots.get("quantity_mode") != "add"
+            and not slots.get("location")
+            and not slots.get("duration_days")
+        )
+    ):
         return "modify_itinerary", max(ml_conf, 0.94)
 
     # 0b. Quantity-based follow-up on search recommendations (when no active itinerary)

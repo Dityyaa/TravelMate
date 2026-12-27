@@ -157,6 +157,118 @@ def set_destination_count(
     return dict(sorted(updated.items())), info
 
 
+def _item_key(item: Dict) -> str:
+    oid = item.get("osm_id")
+    if oid is not None and str(oid).strip():
+        return str(oid).strip()
+    return str(item.get("destination", "")).strip().lower()
+
+
+def apply_category_quantity_constraint(
+    df: pd.DataFrame,
+    itinerary: ItineraryDict,
+    day_number: Optional[int],
+    category: str,
+    requested_count: int,
+    location: Optional[str] = None,
+    budget: Optional[int] = None,
+    exclude: Optional[List[str]] = None,
+) -> Tuple[ItineraryDict, Dict]:
+    """
+    Apply a quantity constraint ONLY to `category` on `day_number` (or all days if None),
+    while strictly preserving all destinations from other categories in their original order.
+    """
+    target_count = max(1, int(requested_count))
+    updated = {d: list(items) for d, items in itinerary.items()}
+    target_days = [day_number] if (day_number is not None and day_number in updated) else sorted(updated.keys())
+
+    per_day_stats = {}
+    for d in target_days:
+        items = updated[d]
+        kept_cat_items = []
+        rebuilt = []
+        seen_keys = set()
+
+        for item in items:
+            k = _item_key(item)
+            if _item_matches_categories(item, [category]):
+                if len(kept_cat_items) < target_count and k not in seen_keys:
+                    kept_cat_items.append(item)
+                    rebuilt.append(item)
+                    seen_keys.add(k)
+            else:
+                if k not in seen_keys:
+                    rebuilt.append(item)
+                    seen_keys.add(k)
+
+        if len(kept_cat_items) < target_count:
+            needed = target_count - len(kept_cat_items)
+            all_existing_names = [
+                it["destination"] for day_items in updated.values() for it in day_items
+            ]
+            all_exclude = list(set(exclude or []) | set(all_existing_names))
+            extra_df = search_destinations(
+                df,
+                location=location,
+                categories=[category],
+                budget=budget,
+                exclude=all_exclude,
+                limit=needed,
+            )
+            for rec in _rows_to_records(extra_df):
+                rk = _item_key(rec)
+                if rk not in seen_keys and len(kept_cat_items) < target_count:
+                    kept_cat_items.append(rec)
+                    rebuilt.append(rec)
+                    seen_keys.add(rk)
+
+        updated[d] = rebuilt
+        per_day_stats[d] = {
+            "requested": target_count,
+            "actual_category_count": len(kept_cat_items),
+            "shortfall": max(0, target_count - len(kept_cat_items)),
+        }
+
+    return dict(sorted(updated.items())), {"category": category, "days": per_day_stats}
+
+
+def apply_each_category_limit(itinerary: ItineraryDict, count: int = 1) -> ItineraryDict:
+    """Keep at most `count` destinations per category across each day while preserving order."""
+    limit_per_cat = max(1, int(count))
+    updated: ItineraryDict = {}
+    for d in sorted(itinerary.keys()):
+        cat_counts: Dict[str, int] = {}
+        kept = []
+        for item in itinerary[d]:
+            cat_key = str(item.get("category") or "other").lower()
+            cur = cat_counts.get(cat_key, 0)
+            if cur < limit_per_cat:
+                kept.append(item)
+                cat_counts[cat_key] = cur + 1
+        if kept:
+            updated[d] = kept
+    return updated
+
+
+def apply_total_itinerary_limit(itinerary: ItineraryDict, total_count: int = 1) -> ItineraryDict:
+    """Limit the entire itinerary to `total_count` destinations overall, preserving order."""
+    limit = max(1, int(total_count))
+    updated: ItineraryDict = {}
+    taken = 0
+    for d in sorted(itinerary.keys()):
+        if taken >= limit:
+            break
+        day_items = []
+        for item in itinerary[d]:
+            if taken >= limit:
+                break
+            day_items.append(item)
+            taken += 1
+        if day_items:
+            updated[d] = day_items
+    return updated
+
+
 def set_day_category(
     df: pd.DataFrame,
     itinerary: ItineraryDict,

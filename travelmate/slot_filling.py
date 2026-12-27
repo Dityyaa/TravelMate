@@ -366,6 +366,21 @@ def extract_quantity(text: str) -> Dict[str, Any]:
     return {"requested_count": None, "quantity_mode": None, "is_exact_count": False}
 
 
+def determine_quantity_scope(text: str, qty_info: Dict[str, Any], categories: List[str], day_rules: List[Dict[str, Any]]) -> Optional[str]:
+    if qty_info.get("requested_count") is None:
+        return None
+    q = normalize_text(text)
+    if re.search(r"\b(?:semua|tiap|setiap)\s+kategori\b", q):
+        return "all_categories_each"
+    if re.search(r"\b(?:semua|seluruh|total)\s+(?:destinasi|tempat|wisata|itinerary)\b", q):
+        return "total_itinerary"
+    if categories:
+        return "category"
+    if day_rules:
+        return "day_total"
+    return "total_items"
+
+
 def extract_slots(text: str, current_state: Optional[Dict[str, Any]] = None, known_destinations: Optional[List[str]] = None) -> Dict[str, Any]:
     """Extract all structured slots from user message without overwriting unrelated context."""
     cur_dur = (current_state or {}).get("duration_days")
@@ -373,12 +388,14 @@ def extract_slots(text: str, current_state: Optional[Dict[str, Any]] = None, kno
     dest_info = extract_destination_targets(text, known_destinations=known_destinations)
     day_rules = extract_day_rules(text)
     qty_info = extract_quantity(text)
+    categories = extract_categories(text)
+    qty_scope = determine_quantity_scope(text, qty_info, categories, day_rules)
 
     return {
         "location": extract_location(text),
         "duration_days": dur_info["duration_days"],
         "delta_days": dur_info["delta_days"],
-        "categories": extract_categories(text),
+        "categories": categories,
         "budget": extract_budget(text),
         "number_of_people": extract_number_of_people(text),
         "travel_preferences": extract_preferences(text),
@@ -391,4 +408,5 @@ def extract_slots(text: str, current_state: Optional[Dict[str, Any]] = None, kno
         "requested_count": qty_info["requested_count"],
         "quantity_mode": qty_info["quantity_mode"],
         "is_exact_count": qty_info["is_exact_count"],
+        "quantity_scope": qty_scope,
     }
