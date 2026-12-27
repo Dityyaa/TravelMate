@@ -1,0 +1,164 @@
+import sys
+import os
+
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+
+from travelmate.recommender import load_destinations_df, search_destinations, format_destination_detail
+from travelmate.intent import IntentClassifier
+from travelmate.agent import TravelMateAgent, create_initial_state
+from travelmate.slot_filling import extract_slots
+
+
+def run_tests():
+    df = load_destinations_df()
+    assert not df.empty, "Dataset travel_destinations_clean.csv tidak boleh kosong!"
+
+    classifier = IntentClassifier()
+    backends = classifier.available_backends()
+    assert backends, "Minimal satu model intent harus tersedia!"
+    backend = backends[0]
+    agent = TravelMateAgent(df, classifier)
+
+    def new_chat():
+        return create_initial_state()
+
+    def ask(state, text):
+        reply, out_df, intent, conf, new_state = agent.handle_message(text, state, backend=backend)
+        return reply, out_df, intent, conf, new_state
+
+    # 1. Greeting
+    st = new_chat()
+    reply, _, intent, _, st = ask(st, "Halo")
+    assert intent == "greeting" and "kota" in reply.lower(), f"S1 failed: {intent}"
+
+    # 2. Search destination by city
+    reply, out_df, intent, _, st = ask(st, "Carikan tempat wisata di Bandung")
+    assert intent == "search_destination" and len(out_df) > 0 and st["location"] == "Bandung"
+
+    # 3. Create itinerary (preserving city from context or explicit)
+    st = new_chat()
+    reply, out_df, intent, _, st = ask(st, "Buatkan itinerary 1 hari di Bandung")
+    assert intent == "create_itinerary" and st["duration_days"] == 1 and st["location"] == "Bandung"
+    assert set(out_df["hari"].unique()) == {"Hari 1"}
+
+    # 4. Extend itinerary ("Ubah menjadi 2 hari" -> preserves Bandung)
+    reply, out_df, intent, _, st = ask(st, "Ubah menjadi 2 hari")
+    assert intent == "extend_itinerary" and st["duration_days"] == 2 and st["location"] == "Bandung"
+    assert set(out_df["hari"].unique()) == {"Hari 1", "Hari 2"}
+
+    # 5. Extend itinerary relative ("tambah 1 hari lagi" -> 3 hari)
+    reply, out_df, intent, _, st = ask(st, "tambah 1 hari lagi")
+    assert intent == "extend_itinerary" and st["duration_days"] == 3 and st["location"] == "Bandung"
+    assert set(out_df["hari"].unique()) == {"Hari 1", "Hari 2", "Hari 3"}
+
+    # 6. Shorten itinerary ("Kurangi menjadi 1 hari")
+    reply, out_df, intent, _, st = ask(st, "Kurangi menjadi 1 hari")
+    assert intent == "shorten_itinerary" and st["duration_days"] == 1 and st["location"] == "Bandung"
+    assert set(out_df["hari"].unique()) == {"Hari 1"}
+
+    # 7. Mix category in itinerary ("Buat itinerary 2 hari di Yogyakarta dengan wisata alam dan sejarah")
+    st = new_chat()
+    reply, out_df, intent, _, st = ask(st, "Buat itinerary 2 hari di Yogyakarta dengan wisata alam dan sejarah")
+    assert intent == "create_itinerary" and st["location"] == "Yogyakarta"
+    assert set(st["categories"]) == {"alam", "sejarah"}
+    assert len(out_df) >= 4
+
+    # 8. Modify specific day category ("Hari kedua khusus wisata alam") -> preserves Hari 1
+    h1_before = list(out_df[out_df["hari"] == "Hari 1"]["destination"])
+    reply, out_df, intent, _, st = ask(st, "Hari kedua khusus wisata alam")
+    assert intent == "modify_itinerary" and st["location"] == "Yogyakarta"
+    h1_after = list(out_df[out_df["hari"] == "Hari 1"]["destination"])
+    assert h1_before == h1_after, "Hari 1 harus dipertahankan saat Hari 2 diubah!"
+
+    # 9. Add destination to specific day ("Tambahkan 2 tempat lagi di hari pertama")
+    reply, out_df, intent, _, st = ask(st, "Tambahkan 2 tempat lagi di hari pertama")
+    assert intent == "add_destination"
+    h1_count = len(out_df[out_df["hari"] == "Hari 1"])
+    assert h1_count == len(h1_before) + 2, f"Expected {len(h1_before)+2}, got {h1_count}"
+
+    # 10. Remove destination by name ("Hapus <nama>")
+    target_to_remove = out_df.iloc[0]["destination"]
+    reply, out_df, intent, _, st = ask(st, f"Hapus {target_to_remove}")
+    assert intent == "remove_destination"
+    assert target_to_remove not in out_df["destination"].tolist()
+
+    # 11. Replace last destination ("Ganti destinasi terakhir dengan wisata sejarah")
+    last_before = out_df.iloc[-1]["destination"]
+    reply, out_df, intent, _, st = ask(st, "Ganti destinasi terakhir dengan wisata sejarah")
+    assert intent == "replace_destination"
+    assert out_df.iloc[-1]["destination"] != last_before
+
+    # 12. Complaint about specific day ("saya tidak cocok dengan hari ke 2")
+    h2_before = set(out_df[out_df["hari"] == "Hari 2"]["destination"])
+    reply, out_df, intent, _, st = ask(st, "saya tidak cocok dengan hari ke 2")
+    assert intent == "replace_destination"
+    h2_after = set(out_df[out_df["hari"] == "Hari 2"]["destination"])
+    assert h2_before.isdisjoint(h2_after), "Hari 2 harus diganti dengan destinasi baru!"
+
+    # 13. Change budget ("Buat ulang dengan budget Rp500.000") -> preserves location & duration
+    reply, out_df, intent, _, st = ask(st, "Buat ulang dengan budget Rp500.000")
+    assert intent == "change_budget" and st["budget"] == 500000 and st["location"] == "Yogyakarta"
+
+    # 14. Change location ("Pindah ke Bali") -> preserves duration & rebuilds itinerary
+    reply, out_df, intent, _, st = ask(st, "Pindah ke Bali")
+    assert intent == "change_location" and st["location"] == "Bali" and st["duration_days"] == 2
+    assert len(out_df) > 0
+
+    # 15. Mix category search ("Campurkan semua kategori wisata")
+    st2 = new_chat()
+    _, _, _, _, st2 = ask(st2, "Bandung")
+    reply, out_df, intent, _, st2 = ask(st2, "Campurkan semua kategori wisata")
+    assert intent == "mix_category" and len(st2["categories"]) >= 5 and len(out_df) > 0
+
+    # 16. Keep existing + add more ("Pertahankan tempat yang sudah ada, tetapi tambahkan destinasi lain")
+    st3 = new_chat()
+    _, out_df, _, _, st3 = ask(st3, "Buat itinerary 2 hari di Bandung")
+    existing = set(out_df["destination"].tolist())
+    reply, out_df, intent, _, st3 = ask(st3, "Pertahankan tempat yang sudah ada, tetapi tambahkan destinasi lain")
+    assert intent == "add_destination"
+    assert existing.issubset(set(out_df["destination"].tolist())), "Tempat lama harus tetap ada!"
+    assert len(out_df) > len(existing)
+
+    # 17. Context preservation across single-slot update
+    st4 = new_chat()
+    _, _, _, _, st4 = ask(st4, "Buat itinerary 2 hari di Bandung wisata alam dan kuliner")
+    _, _, _, _, st4 = ask(st4, "ubah jadi 3 hari")
+    assert st4["location"] == "Bandung" and set(st4["categories"]) == {"alam", "kuliner"} and st4["duration_days"] == 3
+
+    # 18. Typo tolerance ("bandng", "alamm", "initery 2 hari")
+    st5 = new_chat()
+    _, out_df, _, _, st5 = ask(st5, "bandng")
+    assert st5["location"] == "Bandung" and len(out_df) > 0
+    _, out_df, _, _, st5 = ask(st5, "alamm")
+    assert st5["categories"] == ["alam"]
+    _, out_df, intent, _, st5 = ask(st5, "initery 2 hari")
+    assert intent == "create_itinerary" and st5["location"] == "Bandung" and st5["duration_days"] == 2
+
+    # 19. No duplicate destinations in itinerary
+    all_dests = out_df["destination"].tolist()
+    assert len(all_dests) == len(set(all_dests)), "Itinerary tidak boleh mengandung destinasi duplikat!"
+
+    # 20. Missing info honesty check ("Informasi belum tersedia", never fabricated)
+    sample_row = df[df["entrance_fee"].isna()].iloc[0]
+    detail_txt = format_destination_detail(sample_row)
+    assert "Informasi belum tersedia" in detail_txt
+
+    # 21. Slot filling extraction check (number_of_people, budget, day_number)
+    slots = extract_slots("buat itinerary 3 hari di Bali untuk 4 orang budget 1.5 juta hari kedua khusus pantai")
+    assert slots["location"] == "Bali"
+    assert slots["duration_days"] == 3
+    assert slots["number_of_people"] == 4
+    assert slots["budget"] == 1500000
+    assert slots["day_number"] == 2
+    assert "pantai" in slots["categories"]
+
+    # 22. Empty dataset error handling
+    empty_agent = TravelMateAgent(df.iloc[0:0], classifier)
+    err_reply, _, err_intent, _, _ = empty_agent.handle_message("Halo", new_chat(), backend=backend)
+    assert err_intent == "error" and "kosong" in err_reply.lower()
+
+    print(f"ALL 22 AUTOMATED SCENARIO TESTS PASSED! (Backend: {backend})")
+
+
+if __name__ == "__main__":
+    run_tests()

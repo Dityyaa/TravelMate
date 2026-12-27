@@ -1,0 +1,548 @@
+﻿text,intent
+carikan tempat wisata di Jakarta,search_destination
+tempat wisata apa saja di Jakarta,search_destination
+cari objek wisata Jakarta,search_destination
+rekomendasi wisata terbaik di Jakarta,recommend_destination
+kasih saran destinasi seru di Jakarta,recommend_destination
+tempat populer yang wajib dikunjungi di Jakarta,recommend_destination
+pindah tujuan ke Jakarta,change_location
+ganti kotanya jadi Jakarta,change_location
+ubah lokasi ke Jakarta,change_location
+buatkan itinerary 1 hari di Jakarta,create_itinerary
+susun jadwal liburan 1 hari ke Jakarta,create_itinerary
+buatkan itinerary 2 hari di Jakarta,create_itinerary
+susun jadwal liburan 2 hari ke Jakarta,create_itinerary
+buatkan itinerary 3 hari di Jakarta,create_itinerary
+susun jadwal liburan 3 hari ke Jakarta,create_itinerary
+buatkan itinerary 4 hari di Jakarta,create_itinerary
+susun jadwal liburan 4 hari ke Jakarta,create_itinerary
+carikan wisata alam di Jakarta,search_category
+rekomendasi tempat alam sekitar Jakarta,search_category
+carikan wisata pantai di Jakarta,search_category
+rekomendasi tempat pantai sekitar Jakarta,search_category
+carikan wisata sejarah di Jakarta,search_category
+rekomendasi tempat sejarah sekitar Jakarta,search_category
+carikan wisata kuliner di Jakarta,search_category
+rekomendasi tempat kuliner sekitar Jakarta,search_category
+carikan wisata keluarga di Jakarta,search_category
+rekomendasi tempat keluarga sekitar Jakarta,search_category
+carikan wisata museum di Jakarta,search_category
+rekomendasi tempat museum sekitar Jakarta,search_category
+carikan wisata budaya di Jakarta,search_category
+rekomendasi tempat budaya sekitar Jakarta,search_category
+carikan tempat wisata di Bandung,search_destination
+tempat wisata apa saja di Bandung,search_destination
+cari objek wisata Bandung,search_destination
+rekomendasi wisata terbaik di Bandung,recommend_destination
+kasih saran destinasi seru di Bandung,recommend_destination
+tempat populer yang wajib dikunjungi di Bandung,recommend_destination
+pindah tujuan ke Bandung,change_location
+ganti kotanya jadi Bandung,change_location
+ubah lokasi ke Bandung,change_location
+buatkan itinerary 1 hari di Bandung,create_itinerary
+susun jadwal liburan 1 hari ke Bandung,create_itinerary
+buatkan itinerary 2 hari di Bandung,create_itinerary
+susun jadwal liburan 2 hari ke Bandung,create_itinerary
+buatkan itinerary 3 hari di Bandung,create_itinerary
+susun jadwal liburan 3 hari ke Bandung,create_itinerary
+buatkan itinerary 4 hari di Bandung,create_itinerary
+susun jadwal liburan 4 hari ke Bandung,create_itinerary
+carikan wisata alam di Bandung,search_category
+rekomendasi tempat alam sekitar Bandung,search_category
+carikan wisata pantai di Bandung,search_category
+rekomendasi tempat pantai sekitar Bandung,search_category
+carikan wisata sejarah di Bandung,search_category
+rekomendasi tempat sejarah sekitar Bandung,search_category
+carikan wisata kuliner di Bandung,search_category
+rekomendasi tempat kuliner sekitar Bandung,search_category
+carikan wisata keluarga di Bandung,search_category
+rekomendasi tempat keluarga sekitar Bandung,search_category
+carikan wisata museum di Bandung,search_category
+rekomendasi tempat museum sekitar Bandung,search_category
+carikan wisata budaya di Bandung,search_category
+rekomendasi tempat budaya sekitar Bandung,search_category
+carikan tempat wisata di Yogyakarta,search_destination
+tempat wisata apa saja di Yogyakarta,search_destination
+cari objek wisata Yogyakarta,search_destination
+rekomendasi wisata terbaik di Yogyakarta,recommend_destination
+kasih saran destinasi seru di Yogyakarta,recommend_destination
+tempat populer yang wajib dikunjungi di Yogyakarta,recommend_destination
+pindah tujuan ke Yogyakarta,change_location
+ganti kotanya jadi Yogyakarta,change_location
+ubah lokasi ke Yogyakarta,change_location
+buatkan itinerary 1 hari di Yogyakarta,create_itinerary
+susun jadwal liburan 1 hari ke Yogyakarta,create_itinerary
+buatkan itinerary 2 hari di Yogyakarta,create_itinerary
+susun jadwal liburan 2 hari ke Yogyakarta,create_itinerary
+buatkan itinerary 3 hari di Yogyakarta,create_itinerary
+susun jadwal liburan 3 hari ke Yogyakarta,create_itinerary
+buatkan itinerary 4 hari di Yogyakarta,create_itinerary
+susun jadwal liburan 4 hari ke Yogyakarta,create_itinerary
+carikan wisata alam di Yogyakarta,search_category
+rekomendasi tempat alam sekitar Yogyakarta,search_category
+carikan wisata pantai di Yogyakarta,search_category
+rekomendasi tempat pantai sekitar Yogyakarta,search_category
+carikan wisata sejarah di Yogyakarta,search_category
+rekomendasi tempat sejarah sekitar Yogyakarta,search_category
+carikan wisata kuliner di Yogyakarta,search_category
+rekomendasi tempat kuliner sekitar Yogyakarta,search_category
+carikan wisata keluarga di Yogyakarta,search_category
+rekomendasi tempat keluarga sekitar Yogyakarta,search_category
+carikan wisata museum di Yogyakarta,search_category
+rekomendasi tempat museum sekitar Yogyakarta,search_category
+carikan wisata budaya di Yogyakarta,search_category
+rekomendasi tempat budaya sekitar Yogyakarta,search_category
+carikan tempat wisata di Surabaya,search_destination
+tempat wisata apa saja di Surabaya,search_destination
+cari objek wisata Surabaya,search_destination
+rekomendasi wisata terbaik di Surabaya,recommend_destination
+kasih saran destinasi seru di Surabaya,recommend_destination
+tempat populer yang wajib dikunjungi di Surabaya,recommend_destination
+pindah tujuan ke Surabaya,change_location
+ganti kotanya jadi Surabaya,change_location
+ubah lokasi ke Surabaya,change_location
+buatkan itinerary 1 hari di Surabaya,create_itinerary
+susun jadwal liburan 1 hari ke Surabaya,create_itinerary
+buatkan itinerary 2 hari di Surabaya,create_itinerary
+susun jadwal liburan 2 hari ke Surabaya,create_itinerary
+buatkan itinerary 3 hari di Surabaya,create_itinerary
+susun jadwal liburan 3 hari ke Surabaya,create_itinerary
+buatkan itinerary 4 hari di Surabaya,create_itinerary
+susun jadwal liburan 4 hari ke Surabaya,create_itinerary
+carikan wisata alam di Surabaya,search_category
+rekomendasi tempat alam sekitar Surabaya,search_category
+carikan wisata pantai di Surabaya,search_category
+rekomendasi tempat pantai sekitar Surabaya,search_category
+carikan wisata sejarah di Surabaya,search_category
+rekomendasi tempat sejarah sekitar Surabaya,search_category
+carikan wisata kuliner di Surabaya,search_category
+rekomendasi tempat kuliner sekitar Surabaya,search_category
+carikan wisata keluarga di Surabaya,search_category
+rekomendasi tempat keluarga sekitar Surabaya,search_category
+carikan wisata museum di Surabaya,search_category
+rekomendasi tempat museum sekitar Surabaya,search_category
+carikan wisata budaya di Surabaya,search_category
+rekomendasi tempat budaya sekitar Surabaya,search_category
+carikan tempat wisata di Bali,search_destination
+tempat wisata apa saja di Bali,search_destination
+cari objek wisata Bali,search_destination
+rekomendasi wisata terbaik di Bali,recommend_destination
+kasih saran destinasi seru di Bali,recommend_destination
+tempat populer yang wajib dikunjungi di Bali,recommend_destination
+pindah tujuan ke Bali,change_location
+ganti kotanya jadi Bali,change_location
+ubah lokasi ke Bali,change_location
+buatkan itinerary 1 hari di Bali,create_itinerary
+susun jadwal liburan 1 hari ke Bali,create_itinerary
+buatkan itinerary 2 hari di Bali,create_itinerary
+susun jadwal liburan 2 hari ke Bali,create_itinerary
+buatkan itinerary 3 hari di Bali,create_itinerary
+susun jadwal liburan 3 hari ke Bali,create_itinerary
+buatkan itinerary 4 hari di Bali,create_itinerary
+susun jadwal liburan 4 hari ke Bali,create_itinerary
+carikan wisata alam di Bali,search_category
+rekomendasi tempat alam sekitar Bali,search_category
+carikan wisata pantai di Bali,search_category
+rekomendasi tempat pantai sekitar Bali,search_category
+carikan wisata sejarah di Bali,search_category
+rekomendasi tempat sejarah sekitar Bali,search_category
+carikan wisata kuliner di Bali,search_category
+rekomendasi tempat kuliner sekitar Bali,search_category
+carikan wisata keluarga di Bali,search_category
+rekomendasi tempat keluarga sekitar Bali,search_category
+carikan wisata museum di Bali,search_category
+rekomendasi tempat museum sekitar Bali,search_category
+carikan wisata budaya di Bali,search_category
+rekomendasi tempat budaya sekitar Bali,search_category
+carikan tempat wisata di Lombok,search_destination
+tempat wisata apa saja di Lombok,search_destination
+cari objek wisata Lombok,search_destination
+rekomendasi wisata terbaik di Lombok,recommend_destination
+kasih saran destinasi seru di Lombok,recommend_destination
+tempat populer yang wajib dikunjungi di Lombok,recommend_destination
+pindah tujuan ke Lombok,change_location
+ganti kotanya jadi Lombok,change_location
+ubah lokasi ke Lombok,change_location
+buatkan itinerary 1 hari di Lombok,create_itinerary
+susun jadwal liburan 1 hari ke Lombok,create_itinerary
+buatkan itinerary 2 hari di Lombok,create_itinerary
+susun jadwal liburan 2 hari ke Lombok,create_itinerary
+buatkan itinerary 3 hari di Lombok,create_itinerary
+susun jadwal liburan 3 hari ke Lombok,create_itinerary
+buatkan itinerary 4 hari di Lombok,create_itinerary
+susun jadwal liburan 4 hari ke Lombok,create_itinerary
+carikan wisata alam di Lombok,search_category
+rekomendasi tempat alam sekitar Lombok,search_category
+carikan wisata pantai di Lombok,search_category
+rekomendasi tempat pantai sekitar Lombok,search_category
+carikan wisata sejarah di Lombok,search_category
+rekomendasi tempat sejarah sekitar Lombok,search_category
+carikan wisata kuliner di Lombok,search_category
+rekomendasi tempat kuliner sekitar Lombok,search_category
+carikan wisata keluarga di Lombok,search_category
+rekomendasi tempat keluarga sekitar Lombok,search_category
+carikan wisata museum di Lombok,search_category
+rekomendasi tempat museum sekitar Lombok,search_category
+carikan wisata budaya di Lombok,search_category
+rekomendasi tempat budaya sekitar Lombok,search_category
+carikan tempat wisata di Medan,search_destination
+tempat wisata apa saja di Medan,search_destination
+cari objek wisata Medan,search_destination
+rekomendasi wisata terbaik di Medan,recommend_destination
+kasih saran destinasi seru di Medan,recommend_destination
+tempat populer yang wajib dikunjungi di Medan,recommend_destination
+pindah tujuan ke Medan,change_location
+ganti kotanya jadi Medan,change_location
+ubah lokasi ke Medan,change_location
+buatkan itinerary 1 hari di Medan,create_itinerary
+susun jadwal liburan 1 hari ke Medan,create_itinerary
+buatkan itinerary 2 hari di Medan,create_itinerary
+susun jadwal liburan 2 hari ke Medan,create_itinerary
+buatkan itinerary 3 hari di Medan,create_itinerary
+susun jadwal liburan 3 hari ke Medan,create_itinerary
+buatkan itinerary 4 hari di Medan,create_itinerary
+susun jadwal liburan 4 hari ke Medan,create_itinerary
+carikan wisata alam di Medan,search_category
+rekomendasi tempat alam sekitar Medan,search_category
+carikan wisata pantai di Medan,search_category
+rekomendasi tempat pantai sekitar Medan,search_category
+carikan wisata sejarah di Medan,search_category
+rekomendasi tempat sejarah sekitar Medan,search_category
+carikan wisata kuliner di Medan,search_category
+rekomendasi tempat kuliner sekitar Medan,search_category
+carikan wisata keluarga di Medan,search_category
+rekomendasi tempat keluarga sekitar Medan,search_category
+carikan wisata museum di Medan,search_category
+rekomendasi tempat museum sekitar Medan,search_category
+carikan wisata budaya di Medan,search_category
+rekomendasi tempat budaya sekitar Medan,search_category
+carikan tempat wisata di Padang,search_destination
+tempat wisata apa saja di Padang,search_destination
+cari objek wisata Padang,search_destination
+rekomendasi wisata terbaik di Padang,recommend_destination
+kasih saran destinasi seru di Padang,recommend_destination
+tempat populer yang wajib dikunjungi di Padang,recommend_destination
+pindah tujuan ke Padang,change_location
+ganti kotanya jadi Padang,change_location
+ubah lokasi ke Padang,change_location
+buatkan itinerary 1 hari di Padang,create_itinerary
+susun jadwal liburan 1 hari ke Padang,create_itinerary
+buatkan itinerary 2 hari di Padang,create_itinerary
+susun jadwal liburan 2 hari ke Padang,create_itinerary
+buatkan itinerary 3 hari di Padang,create_itinerary
+susun jadwal liburan 3 hari ke Padang,create_itinerary
+buatkan itinerary 4 hari di Padang,create_itinerary
+susun jadwal liburan 4 hari ke Padang,create_itinerary
+carikan wisata alam di Padang,search_category
+rekomendasi tempat alam sekitar Padang,search_category
+carikan wisata pantai di Padang,search_category
+rekomendasi tempat pantai sekitar Padang,search_category
+carikan wisata sejarah di Padang,search_category
+rekomendasi tempat sejarah sekitar Padang,search_category
+carikan wisata kuliner di Padang,search_category
+rekomendasi tempat kuliner sekitar Padang,search_category
+carikan wisata keluarga di Padang,search_category
+rekomendasi tempat keluarga sekitar Padang,search_category
+carikan wisata museum di Padang,search_category
+rekomendasi tempat museum sekitar Padang,search_category
+carikan wisata budaya di Padang,search_category
+rekomendasi tempat budaya sekitar Padang,search_category
+carikan tempat wisata di Palembang,search_destination
+tempat wisata apa saja di Palembang,search_destination
+cari objek wisata Palembang,search_destination
+rekomendasi wisata terbaik di Palembang,recommend_destination
+kasih saran destinasi seru di Palembang,recommend_destination
+tempat populer yang wajib dikunjungi di Palembang,recommend_destination
+pindah tujuan ke Palembang,change_location
+ganti kotanya jadi Palembang,change_location
+ubah lokasi ke Palembang,change_location
+buatkan itinerary 1 hari di Palembang,create_itinerary
+susun jadwal liburan 1 hari ke Palembang,create_itinerary
+buatkan itinerary 2 hari di Palembang,create_itinerary
+susun jadwal liburan 2 hari ke Palembang,create_itinerary
+buatkan itinerary 3 hari di Palembang,create_itinerary
+susun jadwal liburan 3 hari ke Palembang,create_itinerary
+buatkan itinerary 4 hari di Palembang,create_itinerary
+susun jadwal liburan 4 hari ke Palembang,create_itinerary
+carikan wisata alam di Palembang,search_category
+rekomendasi tempat alam sekitar Palembang,search_category
+carikan wisata pantai di Palembang,search_category
+rekomendasi tempat pantai sekitar Palembang,search_category
+carikan wisata sejarah di Palembang,search_category
+rekomendasi tempat sejarah sekitar Palembang,search_category
+carikan wisata kuliner di Palembang,search_category
+rekomendasi tempat kuliner sekitar Palembang,search_category
+carikan wisata keluarga di Palembang,search_category
+rekomendasi tempat keluarga sekitar Palembang,search_category
+carikan wisata museum di Palembang,search_category
+rekomendasi tempat museum sekitar Palembang,search_category
+carikan wisata budaya di Palembang,search_category
+rekomendasi tempat budaya sekitar Palembang,search_category
+carikan tempat wisata di Semarang,search_destination
+tempat wisata apa saja di Semarang,search_destination
+cari objek wisata Semarang,search_destination
+rekomendasi wisata terbaik di Semarang,recommend_destination
+kasih saran destinasi seru di Semarang,recommend_destination
+tempat populer yang wajib dikunjungi di Semarang,recommend_destination
+pindah tujuan ke Semarang,change_location
+ganti kotanya jadi Semarang,change_location
+ubah lokasi ke Semarang,change_location
+buatkan itinerary 1 hari di Semarang,create_itinerary
+susun jadwal liburan 1 hari ke Semarang,create_itinerary
+buatkan itinerary 2 hari di Semarang,create_itinerary
+susun jadwal liburan 2 hari ke Semarang,create_itinerary
+buatkan itinerary 3 hari di Semarang,create_itinerary
+susun jadwal liburan 3 hari ke Semarang,create_itinerary
+buatkan itinerary 4 hari di Semarang,create_itinerary
+susun jadwal liburan 4 hari ke Semarang,create_itinerary
+carikan wisata alam di Semarang,search_category
+rekomendasi tempat alam sekitar Semarang,search_category
+carikan wisata pantai di Semarang,search_category
+rekomendasi tempat pantai sekitar Semarang,search_category
+carikan wisata sejarah di Semarang,search_category
+rekomendasi tempat sejarah sekitar Semarang,search_category
+carikan wisata kuliner di Semarang,search_category
+rekomendasi tempat kuliner sekitar Semarang,search_category
+carikan wisata keluarga di Semarang,search_category
+rekomendasi tempat keluarga sekitar Semarang,search_category
+carikan wisata museum di Semarang,search_category
+rekomendasi tempat museum sekitar Semarang,search_category
+carikan wisata budaya di Semarang,search_category
+rekomendasi tempat budaya sekitar Semarang,search_category
+carikan tempat wisata di Malang,search_destination
+tempat wisata apa saja di Malang,search_destination
+cari objek wisata Malang,search_destination
+rekomendasi wisata terbaik di Malang,recommend_destination
+kasih saran destinasi seru di Malang,recommend_destination
+tempat populer yang wajib dikunjungi di Malang,recommend_destination
+pindah tujuan ke Malang,change_location
+ganti kotanya jadi Malang,change_location
+ubah lokasi ke Malang,change_location
+buatkan itinerary 1 hari di Malang,create_itinerary
+susun jadwal liburan 1 hari ke Malang,create_itinerary
+buatkan itinerary 2 hari di Malang,create_itinerary
+susun jadwal liburan 2 hari ke Malang,create_itinerary
+buatkan itinerary 3 hari di Malang,create_itinerary
+susun jadwal liburan 3 hari ke Malang,create_itinerary
+buatkan itinerary 4 hari di Malang,create_itinerary
+susun jadwal liburan 4 hari ke Malang,create_itinerary
+carikan wisata alam di Malang,search_category
+rekomendasi tempat alam sekitar Malang,search_category
+carikan wisata pantai di Malang,search_category
+rekomendasi tempat pantai sekitar Malang,search_category
+carikan wisata sejarah di Malang,search_category
+rekomendasi tempat sejarah sekitar Malang,search_category
+carikan wisata kuliner di Malang,search_category
+rekomendasi tempat kuliner sekitar Malang,search_category
+carikan wisata keluarga di Malang,search_category
+rekomendasi tempat keluarga sekitar Malang,search_category
+carikan wisata museum di Malang,search_category
+rekomendasi tempat museum sekitar Malang,search_category
+carikan wisata budaya di Malang,search_category
+rekomendasi tempat budaya sekitar Malang,search_category
+carikan tempat wisata di Makassar,search_destination
+tempat wisata apa saja di Makassar,search_destination
+cari objek wisata Makassar,search_destination
+rekomendasi wisata terbaik di Makassar,recommend_destination
+kasih saran destinasi seru di Makassar,recommend_destination
+tempat populer yang wajib dikunjungi di Makassar,recommend_destination
+pindah tujuan ke Makassar,change_location
+ganti kotanya jadi Makassar,change_location
+ubah lokasi ke Makassar,change_location
+buatkan itinerary 1 hari di Makassar,create_itinerary
+susun jadwal liburan 1 hari ke Makassar,create_itinerary
+buatkan itinerary 2 hari di Makassar,create_itinerary
+susun jadwal liburan 2 hari ke Makassar,create_itinerary
+buatkan itinerary 3 hari di Makassar,create_itinerary
+susun jadwal liburan 3 hari ke Makassar,create_itinerary
+buatkan itinerary 4 hari di Makassar,create_itinerary
+susun jadwal liburan 4 hari ke Makassar,create_itinerary
+carikan wisata alam di Makassar,search_category
+rekomendasi tempat alam sekitar Makassar,search_category
+carikan wisata pantai di Makassar,search_category
+rekomendasi tempat pantai sekitar Makassar,search_category
+carikan wisata sejarah di Makassar,search_category
+rekomendasi tempat sejarah sekitar Makassar,search_category
+carikan wisata kuliner di Makassar,search_category
+rekomendasi tempat kuliner sekitar Makassar,search_category
+carikan wisata keluarga di Makassar,search_category
+rekomendasi tempat keluarga sekitar Makassar,search_category
+carikan wisata museum di Makassar,search_category
+rekomendasi tempat museum sekitar Makassar,search_category
+carikan wisata budaya di Makassar,search_category
+rekomendasi tempat budaya sekitar Makassar,search_category
+wisata alam dan pantai,mix_category
+"gabungkan wisata alam, pantai, dan sejarah",mix_category
+kombinasi alam dan pantai di Bandung,mix_category
+wisata pantai dan sejarah,mix_category
+"gabungkan wisata pantai, sejarah, dan kuliner",mix_category
+kombinasi pantai dan sejarah di Bandung,mix_category
+wisata sejarah dan kuliner,mix_category
+"gabungkan wisata sejarah, kuliner, dan keluarga",mix_category
+kombinasi sejarah dan kuliner di Bandung,mix_category
+wisata kuliner dan keluarga,mix_category
+"gabungkan wisata kuliner, keluarga, dan museum",mix_category
+kombinasi kuliner dan keluarga di Bandung,mix_category
+wisata keluarga dan museum,mix_category
+"gabungkan wisata keluarga, museum, dan budaya",mix_category
+kombinasi keluarga dan museum di Bandung,mix_category
+wisata museum dan budaya,mix_category
+"gabungkan wisata museum, budaya, dan alam",mix_category
+kombinasi museum dan budaya di Bandung,mix_category
+wisata budaya dan alam,mix_category
+"gabungkan wisata budaya, alam, dan pantai",mix_category
+kombinasi budaya dan alam di Bandung,mix_category
+campurkan semua kategori wisata,mix_category
+tambah 1 hari lagi,extend_itinerary
+perpanjang itinerary jadi 3 hari,extend_itinerary
+ubah menjadi 3 hari,extend_itinerary
+kurangi menjadi 1 hari,shorten_itinerary
+persingkat jadi 1 hari,shorten_itinerary
+kurangi 1 hari,shorten_itinerary
+tambah 2 hari lagi,extend_itinerary
+perpanjang itinerary jadi 4 hari,extend_itinerary
+ubah menjadi 4 hari,extend_itinerary
+kurangi menjadi 2 hari,shorten_itinerary
+persingkat jadi 2 hari,shorten_itinerary
+kurangi 2 hari,shorten_itinerary
+tambah 3 hari lagi,extend_itinerary
+perpanjang itinerary jadi 5 hari,extend_itinerary
+ubah menjadi 5 hari,extend_itinerary
+kurangi menjadi 3 hari,shorten_itinerary
+persingkat jadi 3 hari,shorten_itinerary
+kurangi 3 hari,shorten_itinerary
+hari kedua khusus wisata alam,modify_itinerary
+ubah hari pertama jadi wisata alam,modify_itinerary
+hari ke 2 fokus alam saja,modify_itinerary
+tambahkan wisata alam di hari pertama,add_destination
+tambahin destinasi alam lagi,add_destination
+hari kedua khusus wisata pantai,modify_itinerary
+ubah hari pertama jadi wisata pantai,modify_itinerary
+hari ke 2 fokus pantai saja,modify_itinerary
+tambahkan wisata pantai di hari pertama,add_destination
+tambahin destinasi pantai lagi,add_destination
+hari kedua khusus wisata sejarah,modify_itinerary
+ubah hari pertama jadi wisata sejarah,modify_itinerary
+hari ke 2 fokus sejarah saja,modify_itinerary
+tambahkan wisata sejarah di hari pertama,add_destination
+tambahin destinasi sejarah lagi,add_destination
+hari kedua khusus wisata kuliner,modify_itinerary
+ubah hari pertama jadi wisata kuliner,modify_itinerary
+hari ke 2 fokus kuliner saja,modify_itinerary
+tambahkan wisata kuliner di hari pertama,add_destination
+tambahin destinasi kuliner lagi,add_destination
+hari kedua khusus wisata keluarga,modify_itinerary
+ubah hari pertama jadi wisata keluarga,modify_itinerary
+hari ke 2 fokus keluarga saja,modify_itinerary
+tambahkan wisata keluarga di hari pertama,add_destination
+tambahin destinasi keluarga lagi,add_destination
+hari kedua khusus wisata museum,modify_itinerary
+ubah hari pertama jadi wisata museum,modify_itinerary
+hari ke 2 fokus museum saja,modify_itinerary
+tambahkan wisata museum di hari pertama,add_destination
+tambahin destinasi museum lagi,add_destination
+hari kedua khusus wisata budaya,modify_itinerary
+ubah hari pertama jadi wisata budaya,modify_itinerary
+hari ke 2 fokus budaya saja,modify_itinerary
+tambahkan wisata budaya di hari pertama,add_destination
+tambahin destinasi budaya lagi,add_destination
+tambahkan 1 tempat lagi,add_destination
+pertahankan tempat yang sudah ada tetapi tambahkan destinasi lain,add_destination
+tambahkan 2 tempat lagi,add_destination
+tambahkan 3 tempat lagi,add_destination
+hapus Kawah Putih,remove_destination
+buang Kawah Putih dari itinerary,remove_destination
+hilangkan Kawah Putih,remove_destination
+ganti Kawah Putih dengan tempat lain,replace_destination
+tidak cocok dengan Kawah Putih,replace_destination
+jelaskan tentang Kawah Putih,show_destination_detail
+informasi lengkap dan jam buka Kawah Putih,show_destination_detail
+berapa harga tiket masuk Kawah Putih,show_destination_detail
+hapus Borobudur,remove_destination
+buang Borobudur dari itinerary,remove_destination
+hilangkan Borobudur,remove_destination
+ganti Borobudur dengan tempat lain,replace_destination
+tidak cocok dengan Borobudur,replace_destination
+jelaskan tentang Borobudur,show_destination_detail
+informasi lengkap dan jam buka Borobudur,show_destination_detail
+berapa harga tiket masuk Borobudur,show_destination_detail
+hapus Raja Ampat,remove_destination
+buang Raja Ampat dari itinerary,remove_destination
+hilangkan Raja Ampat,remove_destination
+ganti Raja Ampat dengan tempat lain,replace_destination
+tidak cocok dengan Raja Ampat,replace_destination
+jelaskan tentang Raja Ampat,show_destination_detail
+informasi lengkap dan jam buka Raja Ampat,show_destination_detail
+berapa harga tiket masuk Raja Ampat,show_destination_detail
+hapus Danau Toba,remove_destination
+buang Danau Toba dari itinerary,remove_destination
+hilangkan Danau Toba,remove_destination
+ganti Danau Toba dengan tempat lain,replace_destination
+tidak cocok dengan Danau Toba,replace_destination
+jelaskan tentang Danau Toba,show_destination_detail
+informasi lengkap dan jam buka Danau Toba,show_destination_detail
+berapa harga tiket masuk Danau Toba,show_destination_detail
+hapus Tanah Lot,remove_destination
+buang Tanah Lot dari itinerary,remove_destination
+hilangkan Tanah Lot,remove_destination
+ganti Tanah Lot dengan tempat lain,replace_destination
+tidak cocok dengan Tanah Lot,replace_destination
+jelaskan tentang Tanah Lot,show_destination_detail
+informasi lengkap dan jam buka Tanah Lot,show_destination_detail
+berapa harga tiket masuk Tanah Lot,show_destination_detail
+hapus Gunung Karang,remove_destination
+buang Gunung Karang dari itinerary,remove_destination
+hilangkan Gunung Karang,remove_destination
+ganti Gunung Karang dengan tempat lain,replace_destination
+tidak cocok dengan Gunung Karang,replace_destination
+jelaskan tentang Gunung Karang,show_destination_detail
+informasi lengkap dan jam buka Gunung Karang,show_destination_detail
+berapa harga tiket masuk Gunung Karang,show_destination_detail
+ganti destinasi terakhir dengan wisata sejarah,replace_destination
+saya tidak cocok dengan hari ke 2,replace_destination
+ganti rekomendasi yang lain,replace_destination
+cari tempat lain yang belum ditampilkan,replace_destination
+buat ulang dengan budget Rp300.000,change_budget
+ubah budget menjadi Rp300.000,change_budget
+anggaran saya hanya Rp300.000,change_budget
+sesuaikan dengan biaya Rp300.000,change_budget
+buat ulang dengan budget Rp500.000,change_budget
+ubah budget menjadi Rp500.000,change_budget
+anggaran saya hanya Rp500.000,change_budget
+sesuaikan dengan biaya Rp500.000,change_budget
+buat ulang dengan budget 1 juta,change_budget
+ubah budget menjadi 1 juta,change_budget
+anggaran saya hanya 1 juta,change_budget
+sesuaikan dengan biaya 1 juta,change_budget
+buat ulang dengan budget 500rb,change_budget
+ubah budget menjadi 500rb,change_budget
+anggaran saya hanya 500rb,change_budget
+sesuaikan dengan biaya 500rb,change_budget
+halo,greeting
+hai,greeting
+selamat pagi,greeting
+selamat siang,greeting
+permisi,greeting
+hallo travelmate,greeting
+pagi min,greeting
+halo travelmate,greeting
+selamat sore,greeting
+selamat malam,greeting
+hei,greeting
+assalamualaikum,greeting
+halo min,greeting
+hai asisten,greeting
+apa yang bisa kamu lakukan,general_question
+fitur apa saja yang tersedia,general_question
+bagaimana cara menggunakan travelmate,general_question
+terima kasih banyak,general_question
+makasih atas bantuannya,general_question
+tolong bantu saya merencanakan liburan,general_question
+apakah rute ini sudah optimal,general_question
+siapa kamu,general_question
+bisa bantu apa saja,general_question
+terima kasih,general_question
+makasih ya,general_question
+oke makasih,general_question
+cara pakai aplikasi ini gimana,general_question
+bisa buat itinerary ya,general_question

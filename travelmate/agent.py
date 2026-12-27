@@ -1,0 +1,324 @@
+from typing import Dict, Any, Tuple
+import pandas as pd
+
+from .slot_filling import extract_slots
+from .intent import IntentClassifier, resolve_intent
+from .recommender import search_destinations, format_destination_detail
+from .itinerary_manager import (
+    create_itinerary,
+    extend_itinerary,
+    shorten_itinerary,
+    set_day_category,
+    add_to_itinerary,
+    remove_from_itinerary,
+    replace_in_itinerary,
+    itinerary_to_dataframe,
+    format_itinerary,
+)
+
+
+def create_initial_state() -> Dict[str, Any]:
+    return {
+        "location": None,
+        "duration_days": None,
+        "categories": [],
+        "budget": None,
+        "number_of_people": None,
+        "travel_preferences": [],
+        "selected_destinations": [],
+        "excluded_destinations": [],
+        "itinerary": {},
+        "last_shown": [],
+        "last_intent": None,
+        "last_mode": None,
+    }
+
+
+class TravelMateAgent:
+    """Stateful Conversational AI Travel Agent with slot-filling and dynamic itinerary editing."""
+
+    def __init__(self, destinations_df: pd.DataFrame, classifier: IntentClassifier):
+        self.df = destinations_df
+        self.classifier = classifier
+
+    def handle_message(
+        self,
+        user_text: str,
+        state: Dict[str, Any],
+        backend: str = "TF-IDF + Logistic Regression",
+    ) -> Tuple[str, pd.DataFrame, str, float, Dict[str, Any]]:
+        if self.df.empty:
+            return (
+                "Dataset destinasi belum tersedia atau kosong. Pastikan file dataset sudah dimuat.",
+                pd.DataFrame(),
+                "error",
+                0.0,
+                state,
+            )
+
+        known_in_itin = [
+            item["destination"]
+            for items in (state.get("itinerary") or {}).values()
+            for item in items
+        ]
+        known_names = list(set(known_in_itin) | set(state.get("last_shown") or []))
+
+        slots = extract_slots(user_text, current_state=state, known_destinations=known_names)
+        ml_intent, ml_conf = self.classifier.predict_raw(user_text, backend)
+        intent, conf = resolve_intent(user_text, ml_intent, ml_conf, slots, state)
+
+        # Preserve & selectively update slots (never wipe unrelated context!)
+        if slots.get("location"):
+            if state.get("location") and slots["location"] != state["location"]:
+                state["excluded_destinations"] = []
+                state["last_shown"] = []
+                if intent == "change_location" and state.get("itinerary"):
+                    pass  # will rebuild itinerary for new location below
+            state["location"] = slots["location"]
+
+        if slots.get("categories"):
+            # Do not overwrite global categories if user is doing a day-specific or single-replacement edit
+            if intent not in ("modify_itinerary", "replace_destination", "add_destination"):
+                state["categories"] = slots["categories"]
+
+        if slots.get("budget") is not None:
+            state["budget"] = slots["budget"]
+        if slots.get("number_of_people") is not None:
+            state["number_of_people"] = slots["number_of_people"]
+        if slots.get("travel_preferences"):
+            state["travel_preferences"] = list(set(state.get("travel_preferences", [])) | set(slots["travel_preferences"]))
+
+        loc = state.get("location")
+        cats = state.get("categories") or []
+        budget = state.get("budget")
+        excl = state.get("excluded_destinations") or []
+        itin = state.get("itinerary") or {}
+        state["last_intent"] = intent
+
+        # 1. Greeting & General Question
+        if intent == "greeting":
+            state["last_mode"] = "greeting"
+            return "Halo! 👋 Lagi pengen jalan-jalan ke kota mana nih?", pd.DataFrame(), intent, conf, state
+
+        if intent == "general_question":
+            if "terima" in user_text.lower() or "makasih" in user_text.lower() or "mksh" in user_text.lower():
+                state["last_mode"] = "done"
+                return "Sama-sama! Semoga perjalanannya menyenangkan.", pd.DataFrame(), intent, conf, state
+            return (
+                "Kamu bisa langsung sebutkan kota tujuan (mis. *Bandung*, *Bali*, *Yogyakarta*), "
+                "lalu pilih kategori, buat itinerary, atau ubah sesuai keinginanmu.",
+                pd.DataFrame(),
+                intent,
+                conf,
+                state,
+            )
+
+        # 2. Show Destination Detail
+        if intent == "show_destination_detail":
+            res = search_destinations(self.df, location=loc, keyword=user_text, limit=3)
+            if res.empty:
+                return "Destinasi tersebut belum ditemukan di dataset. Coba sebutkan nama tempat yang lebih spesifik.", pd.DataFrame(), intent, conf, state
+            details = "\n\n".join(format_destination_detail(row) for _, row in res.iterrows())
+            return details, res, intent, conf, state
+
+        # 3. Extend / Shorten Itinerary
+        if intent in ("extend_itinerary", "shorten_itinerary"):
+            if not itin:
+                return "Belum ada itinerary aktif untuk diubah. Sebutkan dulu kota dan durasinya, misalnya *'itinerary 2 hari di Bandung'*.", pd.DataFrame(), intent, conf, state
+            cur_days = max(itin.keys())
+            if slots.get("delta_days") is not None:
+                target_days = max(1, min(7, cur_days + slots["delta_days"]))
+            elif slots.get("duration_days") is not None:
+                target_days = slots["duration_days"]
+            else:
+                target_days = min(7, cur_days + 1) if intent == "extend_itinerary" else max(1, cur_days - 1)
+
+            if target_days > cur_days:
+                new_itin = extend_itinerary(self.df, itin, target_days, loc, cats, budget, excl)
+                action_msg = f"Durasi diperpanjang dari **{cur_days} hari** menjadi **{target_days} hari** di **{loc}** (tempat sebelumnya tetap dipertahankan):"
+            elif target_days < cur_days:
+                new_itin = shorten_itinerary(itin, target_days)
+                action_msg = f"Durasi dikurangi dari **{cur_days} hari** menjadi **{target_days} hari** di **{loc}**:"
+            else:
+                new_itin = itin
+                action_msg = f"Durasi tetap **{cur_days} hari** di **{loc}**:"
+
+            state["duration_days"] = target_days
+            state["itinerary"] = new_itin
+            state["selected_destinations"] = [x["destination"] for items in new_itin.values() for x in items]
+            state["last_mode"] = "itinerary"
+            out_df = itinerary_to_dataframe(new_itin)
+            return f"{action_msg}\n\n{format_itinerary(new_itin)}", out_df, intent, conf, state
+
+        # 4. Modify specific day in itinerary (e.g., "hari kedua khusus wisata alam")
+        if intent == "modify_itinerary":
+            if not itin:
+                return "Belum ada itinerary aktif. Buat dulu misalnya *'buat itinerary 2 hari di Bandung'*.", pd.DataFrame(), intent, conf, state
+            day_num = slots.get("day_number") or 1
+            day_cats = slots.get("categories") or cats
+            new_itin = set_day_category(self.df, itin, day_num, day_cats, loc, budget, excl)
+            state["itinerary"] = new_itin
+            state["selected_destinations"] = [x["destination"] for items in new_itin.values() for x in items]
+            state["last_mode"] = "itinerary"
+            out_df = itinerary_to_dataframe(new_itin)
+            cat_str = ", ".join(day_cats) if day_cats else "campuran"
+            return (
+                f"**Hari {day_num}** di **{loc}** diperbarui khusus kategori **{cat_str}** (hari lain tetap dipertahankan):\n\n{format_itinerary(new_itin)}",
+                out_df,
+                intent,
+                conf,
+                state,
+            )
+
+        # 5. Add destination(s) to existing itinerary
+        if intent == "add_destination":
+            if not itin:
+                return "Belum ada itinerary aktif. Buat dulu misalnya *'buat itinerary 2 hari di Bandung'*.", pd.DataFrame(), intent, conf, state
+            count = slots.get("add_count") or 1
+            add_cats = slots.get("categories") or cats
+            new_itin, added = add_to_itinerary(
+                self.df, itin, loc, count=count, day_number=slots.get("day_number"),
+                categories=add_cats, budget=budget, exclude=excl, dest_name=slots.get("destination_to_add"),
+            )
+            if not added:
+                return f"Belum menemukan destinasi tambahan yang cocok di **{loc}** untuk kriteria tersebut.", pd.DataFrame(), intent, conf, state
+            state["itinerary"] = new_itin
+            state["selected_destinations"] = [x["destination"] for items in new_itin.values() for x in items]
+            state["last_mode"] = "itinerary"
+            out_df = itinerary_to_dataframe(new_itin)
+            return (
+                f"Berhasil menambahkan **{', '.join(added)}** ke itinerary **{loc}** (tempat sebelumnya tetap ada):\n\n{format_itinerary(new_itin)}",
+                out_df,
+                intent,
+                conf,
+                state,
+            )
+
+        # 6. Remove destination from itinerary
+        if intent == "remove_destination":
+            if not itin:
+                return "Belum ada itinerary aktif untuk dihapus destinasinya.", pd.DataFrame(), intent, conf, state
+            target = slots.get("destination_to_remove") or user_text
+            new_itin, removed_name = remove_from_itinerary(itin, target)
+            if not removed_name:
+                return f"Destinasi '{target}' tidak ditemukan di itinerary saat ini.", itinerary_to_dataframe(itin), intent, conf, state
+            state["excluded_destinations"] = list(set(excl) | {removed_name})
+            state["itinerary"] = new_itin
+            state["selected_destinations"] = [x["destination"] for items in new_itin.values() for x in items]
+            state["last_mode"] = "itinerary"
+            out_df = itinerary_to_dataframe(new_itin)
+            return (
+                f"**{removed_name}** sudah dihapus dari itinerary **{loc}**:\n\n{format_itinerary(new_itin)}",
+                out_df,
+                intent,
+                conf,
+                state,
+            )
+
+        # 7. Replace destination (in itinerary or search results)
+        if intent == "replace_destination":
+            if itin:
+                rep_cats = slots.get("categories") or cats
+                new_itin, old_list, new_list = replace_in_itinerary(
+                    self.df, itin, loc,
+                    target_dest=slots.get("destination_to_replace"),
+                    day_number=slots.get("day_number"),
+                    categories=rep_cats, budget=budget, exclude=excl,
+                )
+                if not new_list:
+                    return f"Alternatif pengganti di **{loc}** sudah habis, coba ubah kategori atau kota lain.", itinerary_to_dataframe(itin), intent, conf, state
+                state["excluded_destinations"] = list(set(excl) | set(old_list))
+                state["itinerary"] = new_itin
+                state["selected_destinations"] = [x["destination"] for items in new_itin.values() for x in items]
+                state["last_mode"] = "itinerary"
+                out_df = itinerary_to_dataframe(new_itin)
+                return (
+                    f"Siap! **{', '.join(old_list)}** diganti dengan **{', '.join(new_list)}**:\n\n{format_itinerary(new_itin)}",
+                    out_df,
+                    intent,
+                    conf,
+                    state,
+                )
+
+            # Replace search recommendation list
+            state["excluded_destinations"] = list(set(excl) | set(state.get("last_shown") or []))
+            res = search_destinations(self.df, location=loc, categories=cats, budget=budget, exclude=state["excluded_destinations"], limit=12)
+            if res.empty:
+                state["excluded_destinations"] = []
+                return f"Semua destinasi yang cocok di **{loc}** sudah pernah ditampilkan. Mau coba kategori lain?", pd.DataFrame(), intent, conf, state
+            state["last_shown"] = res["destination"].tolist()
+            state["last_mode"] = "city_category" if cats else "city_only"
+            return f"Oke, ini pilihan destinasi lain di **{loc}** ({len(res)} tempat):", res, intent, conf, state
+
+        # 8. Change budget or Change location (rebuild itinerary if active, preserving other slots)
+        if intent in ("change_budget", "change_location"):
+            if itin:
+                days = state.get("duration_days") or max(itin.keys()) or 2
+                new_itin = create_itinerary(self.df, location=loc, days=days, categories=cats, budget=budget, exclude=excl)
+                if not new_itin:
+                    return f"Belum ditemukan destinasi untuk **{loc}** dengan kriteria tersebut.", pd.DataFrame(), intent, conf, state
+                state["duration_days"] = days
+                state["itinerary"] = new_itin
+                state["selected_destinations"] = [x["destination"] for items in new_itin.values() for x in items]
+                state["last_mode"] = "itinerary"
+                out_df = itinerary_to_dataframe(new_itin)
+                info = f"Itinerary **{days} hari** diperbarui untuk **{loc}**"
+                if budget is not None:
+                    info += f" (budget Rp{budget:,})".replace(",", ".")
+                if cats:
+                    info += f" dengan kategori **{', '.join(cats)}**"
+                return f"{info}:\n\n{format_itinerary(new_itin)}", out_df, intent, conf, state
+
+        # 9. Create itinerary
+        if intent == "create_itinerary":
+            if not loc:
+                return "Boleh! Mau dibuatkan itinerary untuk kota mana?", pd.DataFrame(), intent, conf, state
+            days = slots.get("duration_days") or state.get("duration_days") or 2
+            new_itin = create_itinerary(self.df, location=loc, days=days, categories=cats, budget=budget, exclude=excl)
+            if not new_itin:
+                return f"Belum ada destinasi yang cocok di **{loc}** untuk kategori tersebut.", pd.DataFrame(), intent, conf, state
+            state["duration_days"] = days
+            state["itinerary"] = new_itin
+            state["selected_destinations"] = [x["destination"] for items in new_itin.values() for x in items]
+            state["last_mode"] = "itinerary"
+            out_df = itinerary_to_dataframe(new_itin)
+            header = f"Ini rencana perjalanan **{days} hari** di **{loc}**"
+            if cats:
+                header += f" (kategori **{', '.join(cats)}**)"
+            if budget is not None:
+                header += f" dengan budget **Rp{budget:,}**".replace(",", ".")
+            return f"{header}:\n\n{format_itinerary(new_itin)}", out_df, intent, conf, state
+
+        # 10. Search / Recommend / Mix Category
+        if intent in ("search_destination", "search_category", "mix_category", "recommend_destination", "change_location", "change_budget"):
+            if not loc and not cats:
+                return "Mau cari wisata di kota mana nih?", pd.DataFrame(), intent, conf, state
+            res = search_destinations(self.df, location=loc, categories=cats, budget=budget, exclude=excl, limit=12)
+            if res.empty:
+                return f"Belum ditemukan destinasi yang cocok di **{loc or ''}** untuk kategori tersebut.", pd.DataFrame(), intent, conf, state
+            state["last_shown"] = res["destination"].tolist()
+            state["itinerary"] = {}
+            msg = "Ini beberapa rekomendasi tempat wisata"
+            if loc:
+                msg += f" di **{loc}**"
+            if cats:
+                msg += f" dengan kategori **{', '.join(cats)}**"
+            msg += f" ({len(res)} tempat ditampilkan):"
+            if loc and not cats:
+                state["last_mode"] = "city_only"
+                msg += "\n\nMau pilih **kategori** tertentu (bisa digabung, mis. *alam dan kuliner*) atau sekalian dibuatkan **itinerary**?"
+            elif loc and cats:
+                state["last_mode"] = "city_category"
+                msg += "\n\nMau sekalian saya susunkan **itinerary** perjalanannya?"
+            else:
+                state["last_mode"] = "category_only"
+                msg += "\n\nMau cari di kota mana nih?"
+            return msg, res, intent, conf, state
+
+        # Fallback free keyword search
+        kw_res = search_destinations(self.df, location=loc, keyword=user_text, limit=10)
+        if not kw_res.empty:
+            state["last_shown"] = kw_res["destination"].tolist()
+            return f"Ditemukan {len(kw_res)} tempat yang cocok:", kw_res, intent, conf, state
+
+        return "Boleh sebutkan kota tujuanmu dulu, misalnya *Bandung*, *Bali*, atau *Yogyakarta*?", pd.DataFrame(), intent, conf, state

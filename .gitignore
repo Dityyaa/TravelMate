@@ -7,6 +7,6 @@ venv/
 
 # Checkpoint & bobot model besar (>100 MB) yang melebihi batas file GitHub
 output/results/
+output/results_lite/
 output/models/indobert_intent_model/
-*.safetensors
-*.bin
+output/models/indobert_lite_intent_model/training_args.bin

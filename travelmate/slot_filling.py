@@ -1,0 +1,270 @@
+import re
+import difflib
+from typing import Dict, List, Optional, Any
+
+from .config import ALL_CATEGORIES, CATEGORY_SYNONYMS, CITY_ALIASES, CITY_BBOXES
+
+ORDINAL_DAY_MAP = {
+    "pertama": 1, "kesatu": 1, "satu": 1,
+    "kedua": 2, "dua": 2,
+    "ketiga": 3, "tiga": 3,
+    "keempat": 4, "empat": 4,
+    "kelima": 5, "lima": 5,
+    "keenam": 6, "enam": 6,
+    "ketujuh": 7, "tujuh": 7,
+}
+
+WORD_NUM_MAP = {
+    "satu": 1, "sehari": 1, "dua": 2, "tiga": 3,
+    "empat": 4, "lima": 5, "enam": 6, "tujuh": 7,
+}
+
+
+def normalize_text(text: str) -> str:
+    return re.sub(r"\s+", " ", str(text).lower()).strip()
+
+
+def tokenize(text: str) -> List[str]:
+    return re.findall(r"[a-z0-9]+", normalize_text(text))
+
+
+def fuzzy_any(tokens: List[str], targets: List[str], cutoff: float = 0.74) -> bool:
+    for tok in tokens:
+        if len(tok) < 3:
+            continue
+        if difflib.get_close_matches(tok, targets, n=1, cutoff=cutoff):
+            return True
+    return False
+
+
+CITY_STOPWORDS = {
+    "ulang", "buat", "sama", "lain", "kota", "hari", "suka", "baru", "lama",
+    "malam", "siang", "pagi", "orang", "jalan", "pantai", "alam", "makan",
+    "taman", "gunung", "pulau", "danau", "ganti", "ubah", "tambah", "kurang",
+}
+
+
+def extract_location(text: str) -> Optional[str]:
+    q = normalize_text(text)
+    for alias, canonical in CITY_ALIASES.items():
+        if re.search(rf"\b{re.escape(alias)}\b", q):
+            return canonical
+    for place in CITY_BBOXES:
+        if place.lower() in q:
+            return place
+
+    tokens = tokenize(text)
+    candidates = tokens + [f"{tokens[i]} {tokens[i+1]}" for i in range(len(tokens) - 1)]
+    lookup = {name.lower(): name for name in CITY_BBOXES}
+    lookup.update(CITY_ALIASES)
+    keys = list(lookup.keys())
+
+    best_match = None
+    best_score = 0.0
+    for cand in candidates:
+        if len(cand) < 4 or cand in CITY_STOPWORDS:
+            continue
+        matches = difflib.get_close_matches(cand, keys, n=1, cutoff=0.80)
+        if matches:
+            score = difflib.SequenceMatcher(None, cand, matches[0]).ratio()
+            if score > best_score:
+                best_score = score
+                best_match = lookup[matches[0]]
+    return best_match
+
+
+def extract_categories(text: str) -> List[str]:
+    q = normalize_text(text)
+    if any(p in q for p in ["semua kategori", "campurkan semua", "campur semua", "all category"]):
+        return list(ALL_CATEGORIES)
+
+    found: List[str] = []
+    # Check explicit category keywords in order of appearance
+    positions = []
+    for cat, words in CATEGORY_SYNONYMS.items():
+        for w in [cat] + words:
+            m = re.search(rf"\b{re.escape(w)}\b", q)
+            if m:
+                positions.append((m.start(), cat))
+                break
+    for _, cat in sorted(positions):
+        if cat not in found:
+            found.append(cat)
+
+    # Fuzzy fallback for typoed category tokens (e.g. 'alamm', 'patai', 'sejarh', 'kulner')
+    if not found:
+        word_to_cat = {}
+        for cat, words in CATEGORY_SYNONYMS.items():
+            word_to_cat[cat] = cat
+            for w in words:
+                word_to_cat[w] = cat
+        vocab = list(word_to_cat.keys())
+        for tok in tokenize(text):
+            if len(tok) < 4:
+                continue
+            matches = difflib.get_close_matches(tok, vocab, n=1, cutoff=0.75)
+            if matches:
+                cat = word_to_cat[matches[0]]
+                if cat not in found:
+                    found.append(cat)
+    return found
+
+
+def extract_budget(text: str) -> Optional[int]:
+    q = normalize_text(text)
+    # e.g. "Rp500.000", "rp 500000", "500rb", "500 ribu", "1.5 juta", "budget 300000"
+    m_juta = re.search(r"(\d+(?:[.,]\d+)?)\s*(?:juta|jt)\b", q)
+    if m_juta:
+        val = float(m_juta.group(1).replace(",", "."))
+        return int(val * 1_000_000)
+
+    m_ribu = re.search(r"(\d+(?:[.,]\d+)?)\s*(?:ribu|rb|k)\b", q)
+    if m_ribu:
+        val = float(m_ribu.group(1).replace(",", "."))
+        return int(val * 1_000)
+
+    m_rp = re.search(r"(?:(?:budget|anggaran)\s+)?(?:rp\.?\s*)?([\d.,]{4,})", q)
+    if m_rp:
+        digits = re.sub(r"[^\d]", "", m_rp.group(1))
+        if digits:
+            return int(digits)
+    return None
+
+
+def extract_number_of_people(text: str) -> Optional[int]:
+    q = normalize_text(text)
+    m = re.search(r"(\d+)\s*(?:orang|org|pax|peserta|dewasa)\b", q)
+    if m:
+        return max(1, int(m.group(1)))
+    if "solo" in q and "solo" not in (extract_location(text) or "").lower():
+        return 1
+    if "berdua" in q or "pasangan" in q:
+        return 2
+    return None
+
+
+def extract_day_number(text: str) -> Optional[int]:
+    q = normalize_text(text)
+    m = re.search(r"hari\s*(?:ke[-\s]*)?(\d+)\b", q)
+    if m:
+        return int(m.group(1))
+    for word, num in ORDINAL_DAY_MAP.items():
+        if re.search(rf"hari\s*(?:ke[-\s]*)?{word}\b", q):
+            return num
+    return None
+
+
+def extract_duration_days(text: str, current_duration: Optional[int] = None) -> Dict[str, Optional[int]]:
+    q = normalize_text(text)
+    result = {"duration_days": None, "delta_days": None}
+
+    # Relative extend/shorten: "tambah 1 hari lagi", "tambah satu hari", "kurangi 1 hari"
+    m_rel_add = re.search(r"(?:tambah|perpanjang|ekstra)\s+(\d+|satu|dua|tiga)\s*hari", q)
+    if m_rel_add:
+        raw_n = m_rel_add.group(1)
+        n = int(raw_n) if raw_n.isdigit() else WORD_NUM_MAP.get(raw_n, 1)
+        result["delta_days"] = n
+        return result
+
+    m_rel_sub = re.search(r"(?:kurangi|kurangin|potong)\s+(\d+|satu|dua|tiga)\s*hari", q)
+    if m_rel_sub:
+        raw_n = m_rel_sub.group(1)
+        n = int(raw_n) if raw_n.isdigit() else WORD_NUM_MAP.get(raw_n, 1)
+        result["delta_days"] = -n
+        return result
+
+    # Explicit target duration: "ubah menjadi 3 hari", "2 hari", "sehari"
+    # Avoid confusing "hari ke 2" (day_number) with "2 hari" (duration_days)
+    m_dur = re.search(r"(\d+)\s*hari\b", q)
+    if m_dur:
+        result["duration_days"] = max(1, min(7, int(m_dur.group(1))))
+        return result
+
+    for word, num in WORD_NUM_MAP.items():
+        if re.search(rf"\b{word}\s*hari\b", q) or (word == "sehari" and "sehari" in q):
+            result["duration_days"] = num
+            return result
+
+    return result
+
+
+def extract_preferences(text: str) -> List[str]:
+    q = normalize_text(text)
+    prefs = []
+    if any(w in q for w in ["hemat", "murah", "gratis", "terjangkau"]):
+        prefs.append("hemat")
+    if any(w in q for w in ["pertahankan", "jangan hapus", "tetap ada", "sudah ada"]):
+        prefs.append("keep_existing")
+    if any(w in q for w in ["santai", "tidak padat"]):
+        prefs.append("santai")
+    return prefs
+
+
+def extract_destination_targets(text: str, known_destinations: Optional[List[str]] = None) -> Dict[str, Any]:
+    q = normalize_text(text)
+    res: Dict[str, Any] = {
+        "destination_to_add": None,
+        "destination_to_remove": None,
+        "destination_to_replace": None,
+        "add_count": None,
+    }
+
+    m_add_count = re.search(r"(?:tambah(?:kan)?|masukkan)\s+(\d+)\s*(?:tempat|destinasi|wisata)", q)
+    if m_add_count:
+        res["add_count"] = int(m_add_count.group(1))
+
+    if any(w in q for w in ["destinasi terakhir", "tempat terakhir", "yang terakhir"]):
+        res["destination_to_replace"] = "__LAST__"
+
+    # Match against known destinations (from current itinerary or dataset)
+    if known_destinations:
+        for name in sorted(known_destinations, key=len, reverse=True):
+            if name and name.lower() in q:
+                if any(w in q for w in ["hapus", "buang", "hilangkan", "keluarkan"]):
+                    res["destination_to_remove"] = name
+                elif any(w in q for w in ["ganti", "tukar", "ubah", "tidak cocok", "kurang cocok"]):
+                    res["destination_to_replace"] = name
+                elif any(w in q for w in ["tambah", "masukkan"]):
+                    res["destination_to_add"] = name
+                else:
+                    res["destination_to_add"] = res["destination_to_add"] or name
+                break
+
+    # Regex fallback for "hapus <Nama>" or "ganti <Nama>" when not in known_destinations
+    if not res["destination_to_remove"]:
+        m_rem = re.search(r"(?:hapus|buang|hilangkan|keluarkan)\s+([a-z0-9\s]{3,40})", q)
+        if m_rem:
+            cand = m_rem.group(1).strip()
+            if not any(w in cand for w in ["hari", "semua", "itinerary"]):
+                res["destination_to_remove"] = cand
+
+    if not res["destination_to_replace"]:
+        m_rep = re.search(r"(?:ganti|tukar)\s+([a-z0-9\s]{3,40}?)(?:\s+dengan|\s+ke|\s+jadi|$)", q)
+        if m_rep:
+            cand = m_rep.group(1).strip()
+            if cand not in ("destinasi", "tempat", "semua", "rekomendasi") and "hari" not in cand:
+                res["destination_to_replace"] = cand
+
+    return res
+
+
+def extract_slots(text: str, current_state: Optional[Dict[str, Any]] = None, known_destinations: Optional[List[str]] = None) -> Dict[str, Any]:
+    """Extract all structured slots from user message without overwriting unrelated context."""
+    cur_dur = (current_state or {}).get("duration_days")
+    dur_info = extract_duration_days(text, current_duration=cur_dur)
+    dest_info = extract_destination_targets(text, known_destinations=known_destinations)
+
+    return {
+        "location": extract_location(text),
+        "duration_days": dur_info["duration_days"],
+        "delta_days": dur_info["delta_days"],
+        "categories": extract_categories(text),
+        "budget": extract_budget(text),
+        "number_of_people": extract_number_of_people(text),
+        "travel_preferences": extract_preferences(text),
+        "destination_to_add": dest_info["destination_to_add"],
+        "destination_to_remove": dest_info["destination_to_remove"],
+        "destination_to_replace": dest_info["destination_to_replace"],
+        "add_count": dest_info["add_count"],
+        "day_number": extract_day_number(text),
+    }
