@@ -70,7 +70,8 @@ CITY_ALIASES = {
 }
 
 ITINERARY_KEYWORDS = ["itinerary", "itinerari", "itinery", "initeri", "jadwal", "rencana", "rundown"]
-DECLINE_KEYWORDS = ["tidak", "nggak", "ngga", "gausah", "enggak", "cukup", "sudah"]
+DECLINE_KEYWORDS = ["nggak", "ngga", "gausah", "enggak", "cukup", "sudah"]
+COMPLAINT_KEYWORDS = ["cocok", "ganti", "tukar", "ubah", "lain", "bosen", "bosan", "skip", "komplen", "komplain", "jelek", "suka"]
 GREETING_KEYWORDS = ["halo", "hallo", "hai", "hello", "permisi", "pagi", "siang", "sore", "malam"]
 THANKS_KEYWORDS = ["terima", "makasih", "mksh", "thanks", "thank"]
 
@@ -178,10 +179,14 @@ def extract_category(text: str):
     return None
 
 
-def search_destinations(df: pd.DataFrame, city=None, category=None, keyword=None, limit=15) -> pd.DataFrame:
+def search_destinations(df: pd.DataFrame, city=None, category=None, keyword=None, exclude=None, limit=15) -> pd.DataFrame:
     if df.empty:
         return pd.DataFrame()
     result = df.copy()
+
+    if exclude:
+        excl_set = {str(x).lower() for x in exclude}
+        result = result[~result["destination"].fillna("").str.lower().isin(excl_set)]
 
     if city:
         canonical_city = CITY_ALIASES.get(city.lower(), city)
@@ -240,27 +245,60 @@ def search_destinations(df: pd.DataFrame, city=None, category=None, keyword=None
     return result[available].head(limit)
 
 
-def create_itinerary(df: pd.DataFrame, city=None, days=1, category=None):
-    candidates = search_destinations(df, city=city, category=category, limit=100)
-    if candidates.empty:
-        return "Belum ada destinasi yang cocok di dataset. Coba kota atau kategori lain.", pd.DataFrame()
-    days = max(1, min(int(days), 7))
-    per_day = max(1, math.ceil(min(len(candidates), days * 3) / days))
-    chosen = candidates.head(days * per_day).copy()
+def _format_itinerary_df(chosen: pd.DataFrame) -> str:
     lines = []
-    day_col = []
-    for day in range(days):
-        group = chosen.iloc[day * per_day : (day + 1) * per_day]
-        if group.empty:
-            continue
-        lines.append(f"**Hari {day + 1}:**")
+    for day_label, group in chosen.groupby("hari", sort=False):
+        lines.append(f"**{day_label}:**")
         for _, row in group.iterrows():
             cat = row.get("category") or "kategori tidak tersedia"
             lines.append(f"- {row['destination']} (`{cat}`)")
+    return "\n".join(lines)
+
+
+def create_itinerary(df: pd.DataFrame, city=None, days=1, category=None, exclude=None):
+    candidates = search_destinations(df, city=city, category=category, exclude=exclude, limit=100)
+    if candidates.empty:
+        return "Belum ada destinasi lain yang cocok di dataset. Coba kota atau kategori lain.", pd.DataFrame()
+    days = max(1, min(int(days), 7))
+    per_day = max(1, math.ceil(min(len(candidates), days * 3) / days))
+    chosen = candidates.head(days * per_day).copy()
+    day_col = []
+    for day in range(days):
+        group = chosen.iloc[day * per_day : (day + 1) * per_day]
+        for _ in range(len(group)):
             day_col.append(f"Hari {day + 1}")
     chosen = chosen.iloc[: len(day_col)].copy()
     chosen.insert(0, "hari", day_col)
-    return "\n".join(lines), chosen
+    return _format_itinerary_df(chosen), chosen
+
+
+def replace_itinerary_day(df: pd.DataFrame, prev_df: pd.DataFrame, target_day: int, city=None, category=None, exclude=None):
+    day_label = f"Hari {target_day}"
+    if prev_df is None or prev_df.empty or "hari" not in prev_df.columns or day_label not in prev_df["hari"].values:
+        return None, pd.DataFrame(), []
+    old_day_rows = prev_df[prev_df["hari"] == day_label]
+    need_count = len(old_day_rows)
+    removed_names = old_day_rows["destination"].dropna().tolist()
+    all_exclude = set(exclude or []) | set(prev_df["destination"].dropna().tolist())
+    fresh = search_destinations(df, city=city, category=category, exclude=all_exclude, limit=need_count)
+    if fresh.empty:
+        return None, pd.DataFrame(), removed_names
+    fresh = fresh.copy()
+    fresh.insert(0, "hari", [day_label] * len(fresh))
+
+    # Susun ulang dataframe dengan menjaga urutan hari
+    parts = []
+    replaced_inserted = False
+    for h_val, grp in prev_df.groupby("hari", sort=False):
+        if h_val == day_label:
+            parts.append(fresh)
+            replaced_inserted = True
+        else:
+            parts.append(grp)
+    if not replaced_inserted:
+        parts.append(fresh)
+    new_df = pd.concat(parts, ignore_index=True)
+    return _format_itinerary_df(new_df), new_df, removed_names
 
 
 def predict_intent(user_text: str, backend: str, tfidf_model, ib_tokenizer, ib_model):
@@ -294,32 +332,131 @@ def run_conversational_agent(user_text: str, df: pd.DataFrame, backend: str, tfi
     mentioned_city = extract_city(user_text)
     mentioned_category = extract_category(user_text)
     days_match = re.search(r"(\d+)\s*hari", q)
+    day_target_match = re.search(r"hari\s*(?:ke[-\s]*)?(\d+)", q)
 
+    is_complaint = (
+        any(p in q for p in ["tidak cocok", "kurang cocok", "tidak suka", "kurang suka", "ganti destinasi", "cari yang lain", "rekomendasi lain"])
+        or _fuzzy_any(tokens, COMPLAINT_KEYWORDS, cutoff=0.75)
+    )
     wants_itinerary = (
-        intent == "create_itinerary"
-        or "rencana perjalanan" in q
-        or _fuzzy_any(tokens, ITINERARY_KEYWORDS, cutoff=0.68)
-        or (days_match is not None)
+        (
+            intent == "create_itinerary"
+            or "rencana perjalanan" in q
+            or _fuzzy_any(tokens, ITINERARY_KEYWORDS, cutoff=0.68)
+            or (days_match is not None)
+        )
+        and not is_complaint
     )
     declines = (
-        "gak usah" in q
-        or "itu aja" in q
-        or _fuzzy_any(tokens, DECLINE_KEYWORDS, cutoff=0.78)
+        not is_complaint
+        and (
+            "gak usah" in q
+            or "itu aja" in q
+            or q.strip() == "tidak"
+            or _fuzzy_any(tokens, DECLINE_KEYWORDS, cutoff=0.78)
+        )
     )
     is_greeting = intent == "greeting" or _fuzzy_any(tokens, GREETING_KEYWORDS, cutoff=0.78)
     is_thanks = intent == "thanks" or _fuzzy_any(tokens, THANKS_KEYWORDS, cutoff=0.75)
 
     # Update konteks percakapan agar ngalir antar-giliran
-    if mentioned_city:
+    if mentioned_city and mentioned_city != ctx.get("city"):
         ctx["city"] = mentioned_city
+        ctx["excluded"] = []
+        ctx["last_shown"] = []
+        ctx["last_itinerary_df"] = None
         if not mentioned_category:
             ctx["category"] = None
+    elif mentioned_city:
+        ctx["city"] = mentioned_city
     if mentioned_category:
         ctx["category"] = mentioned_category
-    ctx["last_mode"] = None
+        ctx["excluded"] = []
 
     active_city = ctx.get("city")
     active_category = ctx.get("category")
+    prev_mode = ctx.get("last_mode")
+    ctx["last_mode"] = None
+
+    # Tangani komplain / permintaan ganti destinasi atau ganti hari tertentu di itinerary
+    if is_complaint:
+        excluded = list(ctx.get("excluded") or [])
+        last_itin_df = ctx.get("last_itinerary_df")
+
+        # Kasus A: Komplain spesifik ke hari ke-N pada itinerary (mis. "tidak cocok dengan hari ke 2")
+        if day_target_match and last_itin_df is not None and not last_itin_df.empty:
+            target_day = int(day_target_match.group(1))
+            text_out, new_df, removed = replace_itinerary_day(
+                df, last_itin_df, target_day, city=active_city, category=active_category, exclude=excluded
+            )
+            if text_out is not None:
+                ctx["excluded"] = list(set(excluded) | set(removed))
+                ctx["last_itinerary_df"] = new_df
+                ctx["last_mode"] = "itinerary"
+                return (
+                    f"Siap! Destinasi untuk **Hari {target_day}** di **{active_city}** sudah saya ganti dengan pilihan baru:\n\n{text_out}",
+                    new_df,
+                    "replace_destination",
+                    confidence,
+                    ctx,
+                )
+
+        # Kasus B: Komplain menyebut nama destinasi tertentu yang pernah ditampilkan
+        last_shown = ctx.get("last_shown") or []
+        mentioned_dests = [d for d in last_shown if d.lower() in q]
+        if mentioned_dests:
+            excluded.extend(mentioned_dests)
+        else:
+            excluded.extend(last_shown)
+        ctx["excluded"] = list(set(excluded))
+
+        # Jika sebelumnya sedang melihat itinerary, buatkan itinerary baru tanpa destinasi yang dikomplain
+        if prev_mode == "itinerary" or (last_itin_df is not None and not last_itin_df.empty and day_target_match is not None):
+            days = ctx.get("last_days") or 2
+            text_out, chosen_df = create_itinerary(df, city=active_city, days=days, category=active_category, exclude=ctx["excluded"])
+            if chosen_df.empty:
+                ctx["excluded"] = []
+                return (
+                    f"Stok alternatif lain di **{active_city}** sudah habis, coba ganti kategori atau pilih kota lain ya.",
+                    pd.DataFrame(),
+                    "replace_destination",
+                    confidence,
+                    ctx,
+                )
+            ctx["last_itinerary_df"] = chosen_df
+            ctx["last_shown"] = chosen_df["destination"].dropna().tolist()
+            ctx["last_mode"] = "itinerary"
+            return (
+                f"Oke, saya ganti dengan alternatif itinerary **{days} hari** di **{active_city}**:\n\n{text_out}",
+                chosen_df,
+                "replace_destination",
+                confidence,
+                ctx,
+            )
+
+        # Kasus C: Ganti daftar rekomendasi destinasi
+        if active_city or active_category:
+            results = search_destinations(df, city=active_city, category=active_category, exclude=ctx["excluded"], limit=12)
+            if results.empty:
+                ctx["excluded"] = []
+                return (
+                    f"Semua destinasi di **{active_city or active_category}** sudah pernah ditampilkan. Mau coba kategori lain atau pindah kota?",
+                    pd.DataFrame(),
+                    "replace_destination",
+                    confidence,
+                    ctx,
+                )
+            ctx["last_shown"] = results["destination"].dropna().tolist()
+            ctx["last_mode"] = "city_category" if active_category else "city_only"
+            return (
+                f"Siap, ini pilihan destinasi lain di **{active_city or ''}** yang belum ditampilkan ({len(results)} tempat):",
+                results,
+                "replace_destination",
+                confidence,
+                ctx,
+            )
+
+        return "Destinasi atau kota mana yang ingin diganti? Sebutkan saja ya.", pd.DataFrame(), "replace_destination", confidence, ctx
 
     if declines and not mentioned_city and not mentioned_category and not wants_itinerary:
         ctx["last_mode"] = "done"
@@ -353,8 +490,12 @@ def run_conversational_agent(user_text: str, df: pd.DataFrame, backend: str, tfi
                 confidence,
                 ctx,
             )
-        text_out, chosen_df = create_itinerary(df, city=active_city, days=days, category=active_category)
+        text_out, chosen_df = create_itinerary(df, city=active_city, days=days, category=active_category, exclude=ctx.get("excluded"))
         ctx["last_mode"] = "itinerary"
+        ctx["last_days"] = days
+        ctx["last_itinerary_df"] = chosen_df
+        if not chosen_df.empty:
+            ctx["last_shown"] = chosen_df["destination"].dropna().tolist()
         header = f"Ini rencana perjalanan **{days} hari** di **{active_city}**"
         if active_category:
             header += f" (kategori **{active_category}**)"
@@ -365,7 +506,7 @@ def run_conversational_agent(user_text: str, df: pd.DataFrame, backend: str, tfi
         if not active_city and not active_category:
             return "Boleh, mau cari destinasi di kota mana nih?", pd.DataFrame(), intent, confidence, ctx
 
-        results = search_destinations(df, city=active_city, category=active_category, limit=12)
+        results = search_destinations(df, city=active_city, category=active_category, exclude=ctx.get("excluded"), limit=12)
         if results.empty:
             return (
                 f"Belum ditemukan destinasi yang cocok untuk {active_city or ''} {active_category or ''}. Coba kota atau kategori lain ya.",
@@ -375,6 +516,8 @@ def run_conversational_agent(user_text: str, df: pd.DataFrame, backend: str, tfi
                 ctx,
             )
 
+        ctx["last_shown"] = results["destination"].dropna().tolist()
+        ctx["last_itinerary_df"] = None
         msg = "Ini beberapa rekomendasi tempat wisata"
         if active_city:
             msg += f" di **{active_city}**"
@@ -416,22 +559,21 @@ def get_followup_suggestions(ctx: dict):
             ("🌿 Kategori Alam", "alam"),
             ("🏛️ Kategori Sejarah", "sejarah"),
             ("🏖️ Kategori Pantai", "pantai"),
-            ("👨‍👩‍👧 Wisata Keluarga", "keluarga"),
-            ("📅 Buatkan Itinerary 2 Hari", "buatkan itinerary 2 hari"),
+            ("📅 Itinerary 2 Hari", "buatkan itinerary 2 hari"),
+            ("🔄 Ganti Rekomendasi", "ganti destinasi lain"),
         ]
     if mode == "city_category" and city:
         return [
             ("📅 Itinerary 1 Hari", "buatkan itinerary 1 hari"),
             ("📅 Itinerary 2 Hari", "buatkan itinerary 2 hari"),
             ("📅 Itinerary 3 Hari", "buatkan itinerary 3 hari"),
-            ("🌿 Kategori Alam", "alam"),
-            ("🏛️ Kategori Sejarah", "sejarah"),
+            ("🔄 Ganti Rekomendasi", "ganti destinasi lain"),
         ]
     if mode == "itinerary" and city:
         return [
+            ("🔄 Ganti Hari ke-2", "tidak cocok dengan hari ke 2"),
+            ("🔄 Ganti Semua Destinasi", "ganti destinasi lain"),
             ("📅 Ubah jadi 3 Hari", "buatkan itinerary 3 hari"),
-            ("🌿 Filter Alam", "alam"),
-            ("🏛️ Filter Sejarah", "sejarah"),
             ("📍 Cari Kota Lain (Bali)", "Bali"),
         ]
     return []
@@ -489,7 +631,16 @@ tab_chat, tab_explore, tab_itinerary, tab_eval = st.tabs([
 # --- TAB 1: Chat Assistant ---
 with tab_chat:
     if "chat_ctx" not in st.session_state:
-        st.session_state.chat_ctx = {"city": None, "category": None, "days": None, "last_mode": None}
+        st.session_state.chat_ctx = {
+            "city": None,
+            "category": None,
+            "days": None,
+            "last_mode": None,
+            "last_days": 2,
+            "excluded": [],
+            "last_shown": [],
+            "last_itinerary_df": None,
+        }
 
     if "messages" not in st.session_state:
         st.session_state.messages = [
