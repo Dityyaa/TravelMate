@@ -3,7 +3,9 @@ import pandas as pd
 
 from .slot_filling import extract_slots
 from .intent import IntentClassifier, resolve_intent
-from .recommender import search_destinations, format_destination_detail
+from .recommender import search_destinations, format_destination_detail, recommend_with_preferences
+from .destination_knowledge import resolve_destination_entity, answer_destination_question
+from .social_recommendation import get_trending_recommendations
 from .itinerary_manager import (
     create_itinerary,
     extend_itinerary,
@@ -32,10 +34,13 @@ def create_initial_state() -> Dict[str, Any]:
         "selected_destinations": [],
         "excluded_destinations": [],
         "itinerary": {},
+        "itinerary_history": [],
+        "last_destination": None,
         "last_shown": [],
         "last_shown_df": [],
         "last_intent": None,
         "last_mode": None,
+        "last_slang_trace": None,
     }
 
 
@@ -69,21 +74,32 @@ class TravelMateAgent:
         known_names = list(set(known_in_itin) | set(state.get("last_shown") or []))
 
         slots = extract_slots(user_text, current_state=state, known_destinations=known_names)
-        ml_intent, ml_conf = self.classifier.predict_raw(user_text, backend)
+        norm_for_ml = slots.get("normalized_text") or user_text
+        ml_intent, ml_conf = self.classifier.predict_raw(norm_for_ml, backend)
         intent, conf = resolve_intent(user_text, ml_intent, ml_conf, slots, state)
+        state["last_slang_trace"] = {
+            "original": slots.get("original_text"),
+            "normalized": slots.get("normalized_text"),
+            "replacements": slots.get("slang_replacements"),
+            "has_negation": slots.get("has_negation"),
+        }
 
         # Preserve & selectively update slots (never wipe unrelated context!)
         if slots.get("location"):
             if state.get("location") and slots["location"] != state["location"]:
                 state["excluded_destinations"] = []
                 state["last_shown"] = []
-                if intent == "change_location" and state.get("itinerary"):
-                    pass  # will rebuild itinerary for new location below
             state["location"] = slots["location"]
 
+        if slots.get("destination_name"):
+            state["last_destination"] = slots["destination_name"]
+
         if slots.get("categories"):
-            # Do not overwrite global categories if user is doing a day-specific or single-replacement edit
-            if intent not in ("modify_itinerary", "replace_destination", "add_destination"):
+            # Mix category: append new categories when user explicitly asks to mix/add category
+            if intent == "mix_category" and state.get("categories"):
+                merged = list(dict.fromkeys(state["categories"] + slots["categories"]))
+                state["categories"] = merged
+            elif intent not in ("modify_itinerary", "replace_destination", "add_destination"):
                 state["categories"] = slots["categories"]
 
         if slots.get("budget") is not None:
@@ -118,13 +134,66 @@ class TravelMateAgent:
                 state,
             )
 
-        # 2. Show Destination Detail
-        if intent == "show_destination_detail":
-            res = search_destinations(self.df, location=loc, keyword=user_text, limit=3)
-            if res.empty:
-                return "Destinasi tersebut belum ditemukan di dataset. Coba sebutkan nama tempat yang lebih spesifik.", pd.DataFrame(), intent, conf, state
-            details = "\n\n".join(format_destination_detail(row) for _, row in res.iterrows())
-            return details, res, intent, conf, state
+        # 2. Destination Knowledge Engine (detail, location, ticket, hours, facilities, activity, tips, access)
+        if intent in (
+            "show_destination_detail",
+            "ask_destination_location",
+            "ask_destination_ticket",
+            "ask_destination_opening_hours",
+            "ask_destination_facilities",
+            "ask_destination_activity",
+            "ask_destination_tips",
+            "ask_destination_access",
+        ):
+            query_target = slots.get("destination_name") or user_text
+            entity = resolve_destination_entity(query_target, self.df, last_destination=state.get("last_destination"))
+            if entity:
+                state["last_destination"] = entity["name"]
+                out_df = pd.DataFrame([{
+                    "destination": entity["name"],
+                    "category": entity.get("category"),
+                    "city": entity.get("city"),
+                    "province": entity.get("province"),
+                    "address": entity.get("address"),
+                    "opening_hours": entity.get("opening_hours"),
+                    "entrance_fee": entity.get("entrance_fee"),
+                    "latitude": entity.get("latitude"),
+                    "longitude": entity.get("longitude"),
+                    "source_url": entity.get("source_url"),
+                }])
+            else:
+                out_df = pd.DataFrame()
+            ans = answer_destination_question(entity, intent)
+            return ans, out_df, intent, conf, state
+
+        # 2b. Social Media & Public Trend Engine
+        if intent == "search_trending":
+            trend_res = get_trending_recommendations(
+                self.df,
+                location=loc,
+                preference=slots.get("popularity_preference"),
+                limit=5,
+            )
+            items = trend_res["items"]
+            if not items:
+                return (
+                    f"{trend_res['api_notice']}\n\nBelum cukup data tren untuk wilayah **{loc or 'Indonesia'}**.",
+                    pd.DataFrame(),
+                    intent,
+                    conf,
+                    state,
+                )
+            lines = [f"🔥 **Rekomendasi Tren & Destinasi Populer** ({loc or 'Indonesia'}):", f"_{trend_res['api_notice']}_\n"]
+            for it in items:
+                lines.append(
+                    f"- **{it['destination']}** ({it['city']}) — Status: `{it['trend_status']}` | {it['reason']} "
+                    f"([Sumber]({it['source_url']}), {it['published_at']})"
+                )
+            matched_df = trend_res["matched_df"]
+            if not matched_df.empty:
+                state["last_shown"] = matched_df["destination"].dropna().tolist()
+                state["last_shown_df"] = matched_df.to_dict(orient="records")
+            return "\n".join(lines), matched_df, intent, conf, state
 
         # 3. Extend / Shorten Itinerary
         if intent in ("extend_itinerary", "shorten_itinerary"):
@@ -456,7 +525,8 @@ class TravelMateAgent:
             else:
                 limit = 12
 
-            # If user says "Ganti menjadi satu saja" while loc/cats are in memory and no new loc/cats in message
+            # Check user preferences (ngadem, healing, tidak terlalu rame, worth it, spot foto)
+            prefs = state.get("travel_preferences") or []
             if (
                 req_cnt is not None
                 and qty_mode in ("exact", "max")
@@ -465,8 +535,14 @@ class TravelMateAgent:
                 and state.get("last_shown_df")
             ):
                 res = pd.DataFrame(state["last_shown_df"][:limit])
+                pref_reasons = []
+            elif prefs and not cats:
+                res, pref_reasons = recommend_with_preferences(
+                    self.df, location=loc, categories=cats, preferences=prefs, budget=budget, exclude=excl, limit=limit
+                )
             else:
                 res = search_destinations(self.df, location=loc, categories=cats, budget=budget, exclude=excl, limit=limit)
+                pref_reasons = []
 
             # Enforce post-filtering limit strictly
             if qty_mode in ("exact", "max") and req_cnt is not None and len(res) > limit:
@@ -503,6 +579,8 @@ class TravelMateAgent:
             if cats:
                 msg += f" dengan kategori **{', '.join(cats)}**"
             msg += ":" + shortfall_note
+            if pref_reasons:
+                msg += "\n\n**Alasan rekomendasi:** " + " ".join(pref_reasons)
 
             if loc and not cats:
                 state["last_mode"] = "city_only"

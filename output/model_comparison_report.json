@@ -1,18 +1,22 @@
 {
-  "dataset_rows": 547,
-  "num_intents": 16,
-  "test_size": 110,
+  "dataset_rows": 680,
+  "num_intents": 25,
+  "test_size": 136,
   "tfidf_baseline": {
-    "accuracy": 0.9909,
-    "precision": 0.9922,
-    "recall": 0.9844,
-    "macro_f1": 0.9869
+    "accuracy": 0.9926,
+    "precision": 0.9867,
+    "recall": 0.98,
+    "macro_f1": 0.9787,
+    "formal_accuracy": 0.9839,
+    "informal_slang_accuracy": 1.0
   },
   "indobert_lite_base_p2": {
-    "accuracy": 0.9727,
-    "precision": 0.9812,
-    "recall": 0.9427,
-    "macro_f1": 0.9561
+    "accuracy": 0.9853,
+    "precision": 0.943,
+    "recall": 0.96,
+    "macro_f1": 0.9501,
+    "formal_accuracy": 0.9677,
+    "informal_slang_accuracy": 1.0
   },
   "hyperparameters": {
     "model_name": "indobenchmark/indobert-lite-base-p2",

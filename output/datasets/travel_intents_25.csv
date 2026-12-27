@@ -1,0 +1,681 @@
+﻿text,intent,style,normalized_text
+carikan tempat wisata di Jakarta,search_destination,formal,carikan tempat wisata di jakarta
+tempat wisata apa saja di Jakarta,search_destination,formal,tempat wisata apa saja di jakarta
+cari wisata di Jakarta dong,search_destination,informal,cari wisata di jakarta
+rekomendasi wisata terbaik di Jakarta,recommend_destination,formal,rekomendasi wisata terbaik di jakarta
+rekomen tempat healing di Jakarta dong,recommend_destination,informal,rekomendasi tempat wisata alam relaksasi di jakarta
+ada wisata yg adem di Jakarta ga,recommend_destination,informal,ada wisata yang adem di jakarta tidak
+tempat ngadem di Jakarta di mana,recommend_destination,informal,tempat wisata alam sejuk di jakarta di mana
+wisata yg worth it buat weekend di Jakarta,recommend_destination,informal,wisata yang layak dikunjungi untuk akhir pekan di jakarta
+yang nggak terlalu rame di Jakarta ada,recommend_destination,informal,yang tidak terlalu ramai di jakarta ada
+tempat yang lagi hits di Jakarta,search_trending,informal,tempat yang sedang populer di jakarta
+wisata yang lagi viral di tiktok sekitar Jakarta,search_trending,informal,wisata yang sedang viral di tiktok sekitar jakarta
+hidden gem di Jakarta apa saja,search_trending,informal,destinasi tersembunyi di jakarta apa saja
+destinasi populer yang sedang naik daun di Jakarta,search_trending,formal,destinasi populer yang sedang sedang populer di jakarta
+pindah tujuan ke Jakarta,change_location,formal,pindah tujuan ke jakarta
+ganti kotanya jadi Jakarta,change_location,informal,ganti kotanya jadi jakarta
+buatkan itinerary 1 hari di Jakarta,create_itinerary,formal,buatkan itinerary 1 hari di jakarta
+buatin jadwal liburan 1 hari ke Jakarta dong,create_itinerary,informal,buatin jadwal liburan 1 hari ke jakarta
+buatkan itinerary 2 hari di Jakarta,create_itinerary,formal,buatkan itinerary 2 hari di jakarta
+buatin jadwal liburan 2 hari ke Jakarta dong,create_itinerary,informal,buatin jadwal liburan 2 hari ke jakarta
+buatkan itinerary 3 hari di Jakarta,create_itinerary,formal,buatkan itinerary 3 hari di jakarta
+buatin jadwal liburan 3 hari ke Jakarta dong,create_itinerary,informal,buatin jadwal liburan 3 hari ke jakarta
+buatkan itinerary 4 hari di Jakarta,create_itinerary,formal,buatkan itinerary 4 hari di jakarta
+buatin jadwal liburan 4 hari ke Jakarta dong,create_itinerary,informal,buatin jadwal liburan 4 hari ke jakarta
+carikan wisata alam di Jakarta,search_category,formal,carikan wisata alam di jakarta
+rekomen tempat alam di Jakarta,search_category,informal,rekomendasi tempat alam di jakarta
+carikan wisata pantai di Jakarta,search_category,formal,carikan wisata pantai di jakarta
+rekomen tempat pantai di Jakarta,search_category,informal,rekomendasi tempat pantai di jakarta
+carikan wisata sejarah di Jakarta,search_category,formal,carikan wisata sejarah di jakarta
+rekomen tempat sejarah di Jakarta,search_category,informal,rekomendasi tempat sejarah di jakarta
+carikan wisata kuliner di Jakarta,search_category,formal,carikan wisata kuliner di jakarta
+rekomen tempat kuliner di Jakarta,search_category,informal,rekomendasi tempat kuliner di jakarta
+carikan wisata keluarga di Jakarta,search_category,formal,carikan wisata keluarga di jakarta
+rekomen tempat keluarga di Jakarta,search_category,informal,rekomendasi tempat keluarga di jakarta
+carikan wisata museum di Jakarta,search_category,formal,carikan wisata museum di jakarta
+rekomen tempat museum di Jakarta,search_category,informal,rekomendasi tempat museum di jakarta
+carikan wisata budaya di Jakarta,search_category,formal,carikan wisata budaya di jakarta
+rekomen tempat budaya di Jakarta,search_category,informal,rekomendasi tempat budaya di jakarta
+carikan tempat wisata di Bandung,search_destination,formal,carikan tempat wisata di bandung
+tempat wisata apa saja di Bandung,search_destination,formal,tempat wisata apa saja di bandung
+cari wisata di Bandung dong,search_destination,informal,cari wisata di bandung
+rekomendasi wisata terbaik di Bandung,recommend_destination,formal,rekomendasi wisata terbaik di bandung
+rekomen tempat healing di Bandung dong,recommend_destination,informal,rekomendasi tempat wisata alam relaksasi di bandung
+ada wisata yg adem di Bandung ga,recommend_destination,informal,ada wisata yang adem di bandung tidak
+tempat ngadem di Bandung di mana,recommend_destination,informal,tempat wisata alam sejuk di bandung di mana
+wisata yg worth it buat weekend di Bandung,recommend_destination,informal,wisata yang layak dikunjungi untuk akhir pekan di bandung
+yang nggak terlalu rame di Bandung ada,recommend_destination,informal,yang tidak terlalu ramai di bandung ada
+tempat yang lagi hits di Bandung,search_trending,informal,tempat yang sedang populer di bandung
+wisata yang lagi viral di tiktok sekitar Bandung,search_trending,informal,wisata yang sedang viral di tiktok sekitar bandung
+hidden gem di Bandung apa saja,search_trending,informal,destinasi tersembunyi di bandung apa saja
+destinasi populer yang sedang naik daun di Bandung,search_trending,formal,destinasi populer yang sedang sedang populer di bandung
+pindah tujuan ke Bandung,change_location,formal,pindah tujuan ke bandung
+ganti kotanya jadi Bandung,change_location,informal,ganti kotanya jadi bandung
+buatkan itinerary 1 hari di Bandung,create_itinerary,formal,buatkan itinerary 1 hari di bandung
+buatin jadwal liburan 1 hari ke Bandung dong,create_itinerary,informal,buatin jadwal liburan 1 hari ke bandung
+buatkan itinerary 2 hari di Bandung,create_itinerary,formal,buatkan itinerary 2 hari di bandung
+buatin jadwal liburan 2 hari ke Bandung dong,create_itinerary,informal,buatin jadwal liburan 2 hari ke bandung
+buatkan itinerary 3 hari di Bandung,create_itinerary,formal,buatkan itinerary 3 hari di bandung
+buatin jadwal liburan 3 hari ke Bandung dong,create_itinerary,informal,buatin jadwal liburan 3 hari ke bandung
+buatkan itinerary 4 hari di Bandung,create_itinerary,formal,buatkan itinerary 4 hari di bandung
+buatin jadwal liburan 4 hari ke Bandung dong,create_itinerary,informal,buatin jadwal liburan 4 hari ke bandung
+carikan wisata alam di Bandung,search_category,formal,carikan wisata alam di bandung
+rekomen tempat alam di Bandung,search_category,informal,rekomendasi tempat alam di bandung
+carikan wisata pantai di Bandung,search_category,formal,carikan wisata pantai di bandung
+rekomen tempat pantai di Bandung,search_category,informal,rekomendasi tempat pantai di bandung
+carikan wisata sejarah di Bandung,search_category,formal,carikan wisata sejarah di bandung
+rekomen tempat sejarah di Bandung,search_category,informal,rekomendasi tempat sejarah di bandung
+carikan wisata kuliner di Bandung,search_category,formal,carikan wisata kuliner di bandung
+rekomen tempat kuliner di Bandung,search_category,informal,rekomendasi tempat kuliner di bandung
+carikan wisata keluarga di Bandung,search_category,formal,carikan wisata keluarga di bandung
+rekomen tempat keluarga di Bandung,search_category,informal,rekomendasi tempat keluarga di bandung
+carikan wisata museum di Bandung,search_category,formal,carikan wisata museum di bandung
+rekomen tempat museum di Bandung,search_category,informal,rekomendasi tempat museum di bandung
+carikan wisata budaya di Bandung,search_category,formal,carikan wisata budaya di bandung
+rekomen tempat budaya di Bandung,search_category,informal,rekomendasi tempat budaya di bandung
+carikan tempat wisata di Yogyakarta,search_destination,formal,carikan tempat wisata di yogyakarta
+tempat wisata apa saja di Yogyakarta,search_destination,formal,tempat wisata apa saja di yogyakarta
+cari wisata di Yogyakarta dong,search_destination,informal,cari wisata di yogyakarta
+rekomendasi wisata terbaik di Yogyakarta,recommend_destination,formal,rekomendasi wisata terbaik di yogyakarta
+rekomen tempat healing di Yogyakarta dong,recommend_destination,informal,rekomendasi tempat wisata alam relaksasi di yogyakarta
+ada wisata yg adem di Yogyakarta ga,recommend_destination,informal,ada wisata yang adem di yogyakarta tidak
+tempat ngadem di Yogyakarta di mana,recommend_destination,informal,tempat wisata alam sejuk di yogyakarta di mana
+wisata yg worth it buat weekend di Yogyakarta,recommend_destination,informal,wisata yang layak dikunjungi untuk akhir pekan di yogyakarta
+yang nggak terlalu rame di Yogyakarta ada,recommend_destination,informal,yang tidak terlalu ramai di yogyakarta ada
+tempat yang lagi hits di Yogyakarta,search_trending,informal,tempat yang sedang populer di yogyakarta
+wisata yang lagi viral di tiktok sekitar Yogyakarta,search_trending,informal,wisata yang sedang viral di tiktok sekitar yogyakarta
+hidden gem di Yogyakarta apa saja,search_trending,informal,destinasi tersembunyi di yogyakarta apa saja
+destinasi populer yang sedang naik daun di Yogyakarta,search_trending,formal,destinasi populer yang sedang sedang populer di yogyakarta
+pindah tujuan ke Yogyakarta,change_location,formal,pindah tujuan ke yogyakarta
+ganti kotanya jadi Yogyakarta,change_location,informal,ganti kotanya jadi yogyakarta
+buatkan itinerary 1 hari di Yogyakarta,create_itinerary,formal,buatkan itinerary 1 hari di yogyakarta
+buatin jadwal liburan 1 hari ke Yogyakarta dong,create_itinerary,informal,buatin jadwal liburan 1 hari ke yogyakarta
+buatkan itinerary 2 hari di Yogyakarta,create_itinerary,formal,buatkan itinerary 2 hari di yogyakarta
+buatin jadwal liburan 2 hari ke Yogyakarta dong,create_itinerary,informal,buatin jadwal liburan 2 hari ke yogyakarta
+buatkan itinerary 3 hari di Yogyakarta,create_itinerary,formal,buatkan itinerary 3 hari di yogyakarta
+buatin jadwal liburan 3 hari ke Yogyakarta dong,create_itinerary,informal,buatin jadwal liburan 3 hari ke yogyakarta
+buatkan itinerary 4 hari di Yogyakarta,create_itinerary,formal,buatkan itinerary 4 hari di yogyakarta
+buatin jadwal liburan 4 hari ke Yogyakarta dong,create_itinerary,informal,buatin jadwal liburan 4 hari ke yogyakarta
+carikan wisata alam di Yogyakarta,search_category,formal,carikan wisata alam di yogyakarta
+rekomen tempat alam di Yogyakarta,search_category,informal,rekomendasi tempat alam di yogyakarta
+carikan wisata pantai di Yogyakarta,search_category,formal,carikan wisata pantai di yogyakarta
+rekomen tempat pantai di Yogyakarta,search_category,informal,rekomendasi tempat pantai di yogyakarta
+carikan wisata sejarah di Yogyakarta,search_category,formal,carikan wisata sejarah di yogyakarta
+rekomen tempat sejarah di Yogyakarta,search_category,informal,rekomendasi tempat sejarah di yogyakarta
+carikan wisata kuliner di Yogyakarta,search_category,formal,carikan wisata kuliner di yogyakarta
+rekomen tempat kuliner di Yogyakarta,search_category,informal,rekomendasi tempat kuliner di yogyakarta
+carikan wisata keluarga di Yogyakarta,search_category,formal,carikan wisata keluarga di yogyakarta
+rekomen tempat keluarga di Yogyakarta,search_category,informal,rekomendasi tempat keluarga di yogyakarta
+carikan wisata museum di Yogyakarta,search_category,formal,carikan wisata museum di yogyakarta
+rekomen tempat museum di Yogyakarta,search_category,informal,rekomendasi tempat museum di yogyakarta
+carikan wisata budaya di Yogyakarta,search_category,formal,carikan wisata budaya di yogyakarta
+rekomen tempat budaya di Yogyakarta,search_category,informal,rekomendasi tempat budaya di yogyakarta
+carikan tempat wisata di Surabaya,search_destination,formal,carikan tempat wisata di surabaya
+tempat wisata apa saja di Surabaya,search_destination,formal,tempat wisata apa saja di surabaya
+cari wisata di Surabaya dong,search_destination,informal,cari wisata di surabaya
+rekomendasi wisata terbaik di Surabaya,recommend_destination,formal,rekomendasi wisata terbaik di surabaya
+rekomen tempat healing di Surabaya dong,recommend_destination,informal,rekomendasi tempat wisata alam relaksasi di surabaya
+ada wisata yg adem di Surabaya ga,recommend_destination,informal,ada wisata yang adem di surabaya tidak
+tempat ngadem di Surabaya di mana,recommend_destination,informal,tempat wisata alam sejuk di surabaya di mana
+wisata yg worth it buat weekend di Surabaya,recommend_destination,informal,wisata yang layak dikunjungi untuk akhir pekan di surabaya
+yang nggak terlalu rame di Surabaya ada,recommend_destination,informal,yang tidak terlalu ramai di surabaya ada
+tempat yang lagi hits di Surabaya,search_trending,informal,tempat yang sedang populer di surabaya
+wisata yang lagi viral di tiktok sekitar Surabaya,search_trending,informal,wisata yang sedang viral di tiktok sekitar surabaya
+hidden gem di Surabaya apa saja,search_trending,informal,destinasi tersembunyi di surabaya apa saja
+destinasi populer yang sedang naik daun di Surabaya,search_trending,formal,destinasi populer yang sedang sedang populer di surabaya
+pindah tujuan ke Surabaya,change_location,formal,pindah tujuan ke surabaya
+ganti kotanya jadi Surabaya,change_location,informal,ganti kotanya jadi surabaya
+buatkan itinerary 1 hari di Surabaya,create_itinerary,formal,buatkan itinerary 1 hari di surabaya
+buatin jadwal liburan 1 hari ke Surabaya dong,create_itinerary,informal,buatin jadwal liburan 1 hari ke surabaya
+buatkan itinerary 2 hari di Surabaya,create_itinerary,formal,buatkan itinerary 2 hari di surabaya
+buatin jadwal liburan 2 hari ke Surabaya dong,create_itinerary,informal,buatin jadwal liburan 2 hari ke surabaya
+buatkan itinerary 3 hari di Surabaya,create_itinerary,formal,buatkan itinerary 3 hari di surabaya
+buatin jadwal liburan 3 hari ke Surabaya dong,create_itinerary,informal,buatin jadwal liburan 3 hari ke surabaya
+buatkan itinerary 4 hari di Surabaya,create_itinerary,formal,buatkan itinerary 4 hari di surabaya
+buatin jadwal liburan 4 hari ke Surabaya dong,create_itinerary,informal,buatin jadwal liburan 4 hari ke surabaya
+carikan wisata alam di Surabaya,search_category,formal,carikan wisata alam di surabaya
+rekomen tempat alam di Surabaya,search_category,informal,rekomendasi tempat alam di surabaya
+carikan wisata pantai di Surabaya,search_category,formal,carikan wisata pantai di surabaya
+rekomen tempat pantai di Surabaya,search_category,informal,rekomendasi tempat pantai di surabaya
+carikan wisata sejarah di Surabaya,search_category,formal,carikan wisata sejarah di surabaya
+rekomen tempat sejarah di Surabaya,search_category,informal,rekomendasi tempat sejarah di surabaya
+carikan wisata kuliner di Surabaya,search_category,formal,carikan wisata kuliner di surabaya
+rekomen tempat kuliner di Surabaya,search_category,informal,rekomendasi tempat kuliner di surabaya
+carikan wisata keluarga di Surabaya,search_category,formal,carikan wisata keluarga di surabaya
+rekomen tempat keluarga di Surabaya,search_category,informal,rekomendasi tempat keluarga di surabaya
+carikan wisata museum di Surabaya,search_category,formal,carikan wisata museum di surabaya
+rekomen tempat museum di Surabaya,search_category,informal,rekomendasi tempat museum di surabaya
+carikan wisata budaya di Surabaya,search_category,formal,carikan wisata budaya di surabaya
+rekomen tempat budaya di Surabaya,search_category,informal,rekomendasi tempat budaya di surabaya
+carikan tempat wisata di Bali,search_destination,formal,carikan tempat wisata di bali
+tempat wisata apa saja di Bali,search_destination,formal,tempat wisata apa saja di bali
+cari wisata di Bali dong,search_destination,informal,cari wisata di bali
+rekomendasi wisata terbaik di Bali,recommend_destination,formal,rekomendasi wisata terbaik di bali
+rekomen tempat healing di Bali dong,recommend_destination,informal,rekomendasi tempat wisata alam relaksasi di bali
+ada wisata yg adem di Bali ga,recommend_destination,informal,ada wisata yang adem di bali tidak
+tempat ngadem di Bali di mana,recommend_destination,informal,tempat wisata alam sejuk di bali di mana
+wisata yg worth it buat weekend di Bali,recommend_destination,informal,wisata yang layak dikunjungi untuk akhir pekan di bali
+yang nggak terlalu rame di Bali ada,recommend_destination,informal,yang tidak terlalu ramai di bali ada
+tempat yang lagi hits di Bali,search_trending,informal,tempat yang sedang populer di bali
+wisata yang lagi viral di tiktok sekitar Bali,search_trending,informal,wisata yang sedang viral di tiktok sekitar bali
+hidden gem di Bali apa saja,search_trending,informal,destinasi tersembunyi di bali apa saja
+destinasi populer yang sedang naik daun di Bali,search_trending,formal,destinasi populer yang sedang sedang populer di bali
+pindah tujuan ke Bali,change_location,formal,pindah tujuan ke bali
+ganti kotanya jadi Bali,change_location,informal,ganti kotanya jadi bali
+buatkan itinerary 1 hari di Bali,create_itinerary,formal,buatkan itinerary 1 hari di bali
+buatin jadwal liburan 1 hari ke Bali dong,create_itinerary,informal,buatin jadwal liburan 1 hari ke bali
+buatkan itinerary 2 hari di Bali,create_itinerary,formal,buatkan itinerary 2 hari di bali
+buatin jadwal liburan 2 hari ke Bali dong,create_itinerary,informal,buatin jadwal liburan 2 hari ke bali
+buatkan itinerary 3 hari di Bali,create_itinerary,formal,buatkan itinerary 3 hari di bali
+buatin jadwal liburan 3 hari ke Bali dong,create_itinerary,informal,buatin jadwal liburan 3 hari ke bali
+buatkan itinerary 4 hari di Bali,create_itinerary,formal,buatkan itinerary 4 hari di bali
+buatin jadwal liburan 4 hari ke Bali dong,create_itinerary,informal,buatin jadwal liburan 4 hari ke bali
+carikan wisata alam di Bali,search_category,formal,carikan wisata alam di bali
+rekomen tempat alam di Bali,search_category,informal,rekomendasi tempat alam di bali
+carikan wisata pantai di Bali,search_category,formal,carikan wisata pantai di bali
+rekomen tempat pantai di Bali,search_category,informal,rekomendasi tempat pantai di bali
+carikan wisata sejarah di Bali,search_category,formal,carikan wisata sejarah di bali
+rekomen tempat sejarah di Bali,search_category,informal,rekomendasi tempat sejarah di bali
+carikan wisata kuliner di Bali,search_category,formal,carikan wisata kuliner di bali
+rekomen tempat kuliner di Bali,search_category,informal,rekomendasi tempat kuliner di bali
+carikan wisata keluarga di Bali,search_category,formal,carikan wisata keluarga di bali
+rekomen tempat keluarga di Bali,search_category,informal,rekomendasi tempat keluarga di bali
+carikan wisata museum di Bali,search_category,formal,carikan wisata museum di bali
+rekomen tempat museum di Bali,search_category,informal,rekomendasi tempat museum di bali
+carikan wisata budaya di Bali,search_category,formal,carikan wisata budaya di bali
+rekomen tempat budaya di Bali,search_category,informal,rekomendasi tempat budaya di bali
+carikan tempat wisata di Lombok,search_destination,formal,carikan tempat wisata di lombok
+tempat wisata apa saja di Lombok,search_destination,formal,tempat wisata apa saja di lombok
+cari wisata di Lombok dong,search_destination,informal,cari wisata di lombok
+rekomendasi wisata terbaik di Lombok,recommend_destination,formal,rekomendasi wisata terbaik di lombok
+rekomen tempat healing di Lombok dong,recommend_destination,informal,rekomendasi tempat wisata alam relaksasi di lombok
+ada wisata yg adem di Lombok ga,recommend_destination,informal,ada wisata yang adem di lombok tidak
+tempat ngadem di Lombok di mana,recommend_destination,informal,tempat wisata alam sejuk di lombok di mana
+wisata yg worth it buat weekend di Lombok,recommend_destination,informal,wisata yang layak dikunjungi untuk akhir pekan di lombok
+yang nggak terlalu rame di Lombok ada,recommend_destination,informal,yang tidak terlalu ramai di lombok ada
+tempat yang lagi hits di Lombok,search_trending,informal,tempat yang sedang populer di lombok
+wisata yang lagi viral di tiktok sekitar Lombok,search_trending,informal,wisata yang sedang viral di tiktok sekitar lombok
+hidden gem di Lombok apa saja,search_trending,informal,destinasi tersembunyi di lombok apa saja
+destinasi populer yang sedang naik daun di Lombok,search_trending,formal,destinasi populer yang sedang sedang populer di lombok
+pindah tujuan ke Lombok,change_location,formal,pindah tujuan ke lombok
+ganti kotanya jadi Lombok,change_location,informal,ganti kotanya jadi lombok
+buatkan itinerary 1 hari di Lombok,create_itinerary,formal,buatkan itinerary 1 hari di lombok
+buatin jadwal liburan 1 hari ke Lombok dong,create_itinerary,informal,buatin jadwal liburan 1 hari ke lombok
+buatkan itinerary 2 hari di Lombok,create_itinerary,formal,buatkan itinerary 2 hari di lombok
+buatin jadwal liburan 2 hari ke Lombok dong,create_itinerary,informal,buatin jadwal liburan 2 hari ke lombok
+buatkan itinerary 3 hari di Lombok,create_itinerary,formal,buatkan itinerary 3 hari di lombok
+buatin jadwal liburan 3 hari ke Lombok dong,create_itinerary,informal,buatin jadwal liburan 3 hari ke lombok
+buatkan itinerary 4 hari di Lombok,create_itinerary,formal,buatkan itinerary 4 hari di lombok
+buatin jadwal liburan 4 hari ke Lombok dong,create_itinerary,informal,buatin jadwal liburan 4 hari ke lombok
+carikan wisata alam di Lombok,search_category,formal,carikan wisata alam di lombok
+rekomen tempat alam di Lombok,search_category,informal,rekomendasi tempat alam di lombok
+carikan wisata pantai di Lombok,search_category,formal,carikan wisata pantai di lombok
+rekomen tempat pantai di Lombok,search_category,informal,rekomendasi tempat pantai di lombok
+carikan wisata sejarah di Lombok,search_category,formal,carikan wisata sejarah di lombok
+rekomen tempat sejarah di Lombok,search_category,informal,rekomendasi tempat sejarah di lombok
+carikan wisata kuliner di Lombok,search_category,formal,carikan wisata kuliner di lombok
+rekomen tempat kuliner di Lombok,search_category,informal,rekomendasi tempat kuliner di lombok
+carikan wisata keluarga di Lombok,search_category,formal,carikan wisata keluarga di lombok
+rekomen tempat keluarga di Lombok,search_category,informal,rekomendasi tempat keluarga di lombok
+carikan wisata museum di Lombok,search_category,formal,carikan wisata museum di lombok
+rekomen tempat museum di Lombok,search_category,informal,rekomendasi tempat museum di lombok
+carikan wisata budaya di Lombok,search_category,formal,carikan wisata budaya di lombok
+rekomen tempat budaya di Lombok,search_category,informal,rekomendasi tempat budaya di lombok
+carikan tempat wisata di Medan,search_destination,formal,carikan tempat wisata di medan
+tempat wisata apa saja di Medan,search_destination,formal,tempat wisata apa saja di medan
+cari wisata di Medan dong,search_destination,informal,cari wisata di medan
+rekomendasi wisata terbaik di Medan,recommend_destination,formal,rekomendasi wisata terbaik di medan
+rekomen tempat healing di Medan dong,recommend_destination,informal,rekomendasi tempat wisata alam relaksasi di medan
+ada wisata yg adem di Medan ga,recommend_destination,informal,ada wisata yang adem di medan tidak
+tempat ngadem di Medan di mana,recommend_destination,informal,tempat wisata alam sejuk di medan di mana
+wisata yg worth it buat weekend di Medan,recommend_destination,informal,wisata yang layak dikunjungi untuk akhir pekan di medan
+yang nggak terlalu rame di Medan ada,recommend_destination,informal,yang tidak terlalu ramai di medan ada
+tempat yang lagi hits di Medan,search_trending,informal,tempat yang sedang populer di medan
+wisata yang lagi viral di tiktok sekitar Medan,search_trending,informal,wisata yang sedang viral di tiktok sekitar medan
+hidden gem di Medan apa saja,search_trending,informal,destinasi tersembunyi di medan apa saja
+destinasi populer yang sedang naik daun di Medan,search_trending,formal,destinasi populer yang sedang sedang populer di medan
+pindah tujuan ke Medan,change_location,formal,pindah tujuan ke medan
+ganti kotanya jadi Medan,change_location,informal,ganti kotanya jadi medan
+buatkan itinerary 1 hari di Medan,create_itinerary,formal,buatkan itinerary 1 hari di medan
+buatin jadwal liburan 1 hari ke Medan dong,create_itinerary,informal,buatin jadwal liburan 1 hari ke medan
+buatkan itinerary 2 hari di Medan,create_itinerary,formal,buatkan itinerary 2 hari di medan
+buatin jadwal liburan 2 hari ke Medan dong,create_itinerary,informal,buatin jadwal liburan 2 hari ke medan
+buatkan itinerary 3 hari di Medan,create_itinerary,formal,buatkan itinerary 3 hari di medan
+buatin jadwal liburan 3 hari ke Medan dong,create_itinerary,informal,buatin jadwal liburan 3 hari ke medan
+buatkan itinerary 4 hari di Medan,create_itinerary,formal,buatkan itinerary 4 hari di medan
+buatin jadwal liburan 4 hari ke Medan dong,create_itinerary,informal,buatin jadwal liburan 4 hari ke medan
+carikan wisata alam di Medan,search_category,formal,carikan wisata alam di medan
+rekomen tempat alam di Medan,search_category,informal,rekomendasi tempat alam di medan
+carikan wisata pantai di Medan,search_category,formal,carikan wisata pantai di medan
+rekomen tempat pantai di Medan,search_category,informal,rekomendasi tempat pantai di medan
+carikan wisata sejarah di Medan,search_category,formal,carikan wisata sejarah di medan
+rekomen tempat sejarah di Medan,search_category,informal,rekomendasi tempat sejarah di medan
+carikan wisata kuliner di Medan,search_category,formal,carikan wisata kuliner di medan
+rekomen tempat kuliner di Medan,search_category,informal,rekomendasi tempat kuliner di medan
+carikan wisata keluarga di Medan,search_category,formal,carikan wisata keluarga di medan
+rekomen tempat keluarga di Medan,search_category,informal,rekomendasi tempat keluarga di medan
+carikan wisata museum di Medan,search_category,formal,carikan wisata museum di medan
+rekomen tempat museum di Medan,search_category,informal,rekomendasi tempat museum di medan
+carikan wisata budaya di Medan,search_category,formal,carikan wisata budaya di medan
+rekomen tempat budaya di Medan,search_category,informal,rekomendasi tempat budaya di medan
+carikan tempat wisata di Padang,search_destination,formal,carikan tempat wisata di padang
+tempat wisata apa saja di Padang,search_destination,formal,tempat wisata apa saja di padang
+cari wisata di Padang dong,search_destination,informal,cari wisata di padang
+rekomendasi wisata terbaik di Padang,recommend_destination,formal,rekomendasi wisata terbaik di padang
+rekomen tempat healing di Padang dong,recommend_destination,informal,rekomendasi tempat wisata alam relaksasi di padang
+ada wisata yg adem di Padang ga,recommend_destination,informal,ada wisata yang adem di padang tidak
+tempat ngadem di Padang di mana,recommend_destination,informal,tempat wisata alam sejuk di padang di mana
+wisata yg worth it buat weekend di Padang,recommend_destination,informal,wisata yang layak dikunjungi untuk akhir pekan di padang
+yang nggak terlalu rame di Padang ada,recommend_destination,informal,yang tidak terlalu ramai di padang ada
+tempat yang lagi hits di Padang,search_trending,informal,tempat yang sedang populer di padang
+wisata yang lagi viral di tiktok sekitar Padang,search_trending,informal,wisata yang sedang viral di tiktok sekitar padang
+hidden gem di Padang apa saja,search_trending,informal,destinasi tersembunyi di padang apa saja
+destinasi populer yang sedang naik daun di Padang,search_trending,formal,destinasi populer yang sedang sedang populer di padang
+pindah tujuan ke Padang,change_location,formal,pindah tujuan ke padang
+ganti kotanya jadi Padang,change_location,informal,ganti kotanya jadi padang
+buatkan itinerary 1 hari di Padang,create_itinerary,formal,buatkan itinerary 1 hari di padang
+buatin jadwal liburan 1 hari ke Padang dong,create_itinerary,informal,buatin jadwal liburan 1 hari ke padang
+buatkan itinerary 2 hari di Padang,create_itinerary,formal,buatkan itinerary 2 hari di padang
+buatin jadwal liburan 2 hari ke Padang dong,create_itinerary,informal,buatin jadwal liburan 2 hari ke padang
+buatkan itinerary 3 hari di Padang,create_itinerary,formal,buatkan itinerary 3 hari di padang
+buatin jadwal liburan 3 hari ke Padang dong,create_itinerary,informal,buatin jadwal liburan 3 hari ke padang
+buatkan itinerary 4 hari di Padang,create_itinerary,formal,buatkan itinerary 4 hari di padang
+buatin jadwal liburan 4 hari ke Padang dong,create_itinerary,informal,buatin jadwal liburan 4 hari ke padang
+carikan wisata alam di Padang,search_category,formal,carikan wisata alam di padang
+rekomen tempat alam di Padang,search_category,informal,rekomendasi tempat alam di padang
+carikan wisata pantai di Padang,search_category,formal,carikan wisata pantai di padang
+rekomen tempat pantai di Padang,search_category,informal,rekomendasi tempat pantai di padang
+carikan wisata sejarah di Padang,search_category,formal,carikan wisata sejarah di padang
+rekomen tempat sejarah di Padang,search_category,informal,rekomendasi tempat sejarah di padang
+carikan wisata kuliner di Padang,search_category,formal,carikan wisata kuliner di padang
+rekomen tempat kuliner di Padang,search_category,informal,rekomendasi tempat kuliner di padang
+carikan wisata keluarga di Padang,search_category,formal,carikan wisata keluarga di padang
+rekomen tempat keluarga di Padang,search_category,informal,rekomendasi tempat keluarga di padang
+carikan wisata museum di Padang,search_category,formal,carikan wisata museum di padang
+rekomen tempat museum di Padang,search_category,informal,rekomendasi tempat museum di padang
+carikan wisata budaya di Padang,search_category,formal,carikan wisata budaya di padang
+rekomen tempat budaya di Padang,search_category,informal,rekomendasi tempat budaya di padang
+carikan tempat wisata di Palembang,search_destination,formal,carikan tempat wisata di palembang
+tempat wisata apa saja di Palembang,search_destination,formal,tempat wisata apa saja di palembang
+cari wisata di Palembang dong,search_destination,informal,cari wisata di palembang
+rekomendasi wisata terbaik di Palembang,recommend_destination,formal,rekomendasi wisata terbaik di palembang
+rekomen tempat healing di Palembang dong,recommend_destination,informal,rekomendasi tempat wisata alam relaksasi di palembang
+ada wisata yg adem di Palembang ga,recommend_destination,informal,ada wisata yang adem di palembang tidak
+tempat ngadem di Palembang di mana,recommend_destination,informal,tempat wisata alam sejuk di palembang di mana
+wisata yg worth it buat weekend di Palembang,recommend_destination,informal,wisata yang layak dikunjungi untuk akhir pekan di palembang
+yang nggak terlalu rame di Palembang ada,recommend_destination,informal,yang tidak terlalu ramai di palembang ada
+tempat yang lagi hits di Palembang,search_trending,informal,tempat yang sedang populer di palembang
+wisata yang lagi viral di tiktok sekitar Palembang,search_trending,informal,wisata yang sedang viral di tiktok sekitar palembang
+hidden gem di Palembang apa saja,search_trending,informal,destinasi tersembunyi di palembang apa saja
+destinasi populer yang sedang naik daun di Palembang,search_trending,formal,destinasi populer yang sedang sedang populer di palembang
+pindah tujuan ke Palembang,change_location,formal,pindah tujuan ke palembang
+ganti kotanya jadi Palembang,change_location,informal,ganti kotanya jadi palembang
+buatkan itinerary 1 hari di Palembang,create_itinerary,formal,buatkan itinerary 1 hari di palembang
+buatin jadwal liburan 1 hari ke Palembang dong,create_itinerary,informal,buatin jadwal liburan 1 hari ke palembang
+buatkan itinerary 2 hari di Palembang,create_itinerary,formal,buatkan itinerary 2 hari di palembang
+buatin jadwal liburan 2 hari ke Palembang dong,create_itinerary,informal,buatin jadwal liburan 2 hari ke palembang
+buatkan itinerary 3 hari di Palembang,create_itinerary,formal,buatkan itinerary 3 hari di palembang
+buatin jadwal liburan 3 hari ke Palembang dong,create_itinerary,informal,buatin jadwal liburan 3 hari ke palembang
+buatkan itinerary 4 hari di Palembang,create_itinerary,formal,buatkan itinerary 4 hari di palembang
+buatin jadwal liburan 4 hari ke Palembang dong,create_itinerary,informal,buatin jadwal liburan 4 hari ke palembang
+carikan wisata alam di Palembang,search_category,formal,carikan wisata alam di palembang
+rekomen tempat alam di Palembang,search_category,informal,rekomendasi tempat alam di palembang
+carikan wisata pantai di Palembang,search_category,formal,carikan wisata pantai di palembang
+rekomen tempat pantai di Palembang,search_category,informal,rekomendasi tempat pantai di palembang
+carikan wisata sejarah di Palembang,search_category,formal,carikan wisata sejarah di palembang
+rekomen tempat sejarah di Palembang,search_category,informal,rekomendasi tempat sejarah di palembang
+carikan wisata kuliner di Palembang,search_category,formal,carikan wisata kuliner di palembang
+rekomen tempat kuliner di Palembang,search_category,informal,rekomendasi tempat kuliner di palembang
+carikan wisata keluarga di Palembang,search_category,formal,carikan wisata keluarga di palembang
+rekomen tempat keluarga di Palembang,search_category,informal,rekomendasi tempat keluarga di palembang
+carikan wisata museum di Palembang,search_category,formal,carikan wisata museum di palembang
+rekomen tempat museum di Palembang,search_category,informal,rekomendasi tempat museum di palembang
+carikan wisata budaya di Palembang,search_category,formal,carikan wisata budaya di palembang
+rekomen tempat budaya di Palembang,search_category,informal,rekomendasi tempat budaya di palembang
+carikan tempat wisata di Semarang,search_destination,formal,carikan tempat wisata di semarang
+tempat wisata apa saja di Semarang,search_destination,formal,tempat wisata apa saja di semarang
+cari wisata di Semarang dong,search_destination,informal,cari wisata di semarang
+rekomendasi wisata terbaik di Semarang,recommend_destination,formal,rekomendasi wisata terbaik di semarang
+rekomen tempat healing di Semarang dong,recommend_destination,informal,rekomendasi tempat wisata alam relaksasi di semarang
+ada wisata yg adem di Semarang ga,recommend_destination,informal,ada wisata yang adem di semarang tidak
+tempat ngadem di Semarang di mana,recommend_destination,informal,tempat wisata alam sejuk di semarang di mana
+wisata yg worth it buat weekend di Semarang,recommend_destination,informal,wisata yang layak dikunjungi untuk akhir pekan di semarang
+yang nggak terlalu rame di Semarang ada,recommend_destination,informal,yang tidak terlalu ramai di semarang ada
+tempat yang lagi hits di Semarang,search_trending,informal,tempat yang sedang populer di semarang
+wisata yang lagi viral di tiktok sekitar Semarang,search_trending,informal,wisata yang sedang viral di tiktok sekitar semarang
+hidden gem di Semarang apa saja,search_trending,informal,destinasi tersembunyi di semarang apa saja
+destinasi populer yang sedang naik daun di Semarang,search_trending,formal,destinasi populer yang sedang sedang populer di semarang
+pindah tujuan ke Semarang,change_location,formal,pindah tujuan ke semarang
+ganti kotanya jadi Semarang,change_location,informal,ganti kotanya jadi semarang
+buatkan itinerary 1 hari di Semarang,create_itinerary,formal,buatkan itinerary 1 hari di semarang
+buatin jadwal liburan 1 hari ke Semarang dong,create_itinerary,informal,buatin jadwal liburan 1 hari ke semarang
+buatkan itinerary 2 hari di Semarang,create_itinerary,formal,buatkan itinerary 2 hari di semarang
+buatin jadwal liburan 2 hari ke Semarang dong,create_itinerary,informal,buatin jadwal liburan 2 hari ke semarang
+buatkan itinerary 3 hari di Semarang,create_itinerary,formal,buatkan itinerary 3 hari di semarang
+buatin jadwal liburan 3 hari ke Semarang dong,create_itinerary,informal,buatin jadwal liburan 3 hari ke semarang
+buatkan itinerary 4 hari di Semarang,create_itinerary,formal,buatkan itinerary 4 hari di semarang
+buatin jadwal liburan 4 hari ke Semarang dong,create_itinerary,informal,buatin jadwal liburan 4 hari ke semarang
+carikan wisata alam di Semarang,search_category,formal,carikan wisata alam di semarang
+rekomen tempat alam di Semarang,search_category,informal,rekomendasi tempat alam di semarang
+carikan wisata pantai di Semarang,search_category,formal,carikan wisata pantai di semarang
+rekomen tempat pantai di Semarang,search_category,informal,rekomendasi tempat pantai di semarang
+carikan wisata sejarah di Semarang,search_category,formal,carikan wisata sejarah di semarang
+rekomen tempat sejarah di Semarang,search_category,informal,rekomendasi tempat sejarah di semarang
+carikan wisata kuliner di Semarang,search_category,formal,carikan wisata kuliner di semarang
+rekomen tempat kuliner di Semarang,search_category,informal,rekomendasi tempat kuliner di semarang
+carikan wisata keluarga di Semarang,search_category,formal,carikan wisata keluarga di semarang
+rekomen tempat keluarga di Semarang,search_category,informal,rekomendasi tempat keluarga di semarang
+carikan wisata museum di Semarang,search_category,formal,carikan wisata museum di semarang
+rekomen tempat museum di Semarang,search_category,informal,rekomendasi tempat museum di semarang
+carikan wisata budaya di Semarang,search_category,formal,carikan wisata budaya di semarang
+rekomen tempat budaya di Semarang,search_category,informal,rekomendasi tempat budaya di semarang
+carikan tempat wisata di Malang,search_destination,formal,carikan tempat wisata di malang
+tempat wisata apa saja di Malang,search_destination,formal,tempat wisata apa saja di malang
+cari wisata di Malang dong,search_destination,informal,cari wisata di malang
+rekomendasi wisata terbaik di Malang,recommend_destination,formal,rekomendasi wisata terbaik di malang
+rekomen tempat healing di Malang dong,recommend_destination,informal,rekomendasi tempat wisata alam relaksasi di malang
+ada wisata yg adem di Malang ga,recommend_destination,informal,ada wisata yang adem di malang tidak
+tempat ngadem di Malang di mana,recommend_destination,informal,tempat wisata alam sejuk di malang di mana
+wisata yg worth it buat weekend di Malang,recommend_destination,informal,wisata yang layak dikunjungi untuk akhir pekan di malang
+yang nggak terlalu rame di Malang ada,recommend_destination,informal,yang tidak terlalu ramai di malang ada
+tempat yang lagi hits di Malang,search_trending,informal,tempat yang sedang populer di malang
+wisata yang lagi viral di tiktok sekitar Malang,search_trending,informal,wisata yang sedang viral di tiktok sekitar malang
+hidden gem di Malang apa saja,search_trending,informal,destinasi tersembunyi di malang apa saja
+destinasi populer yang sedang naik daun di Malang,search_trending,formal,destinasi populer yang sedang sedang populer di malang
+pindah tujuan ke Malang,change_location,formal,pindah tujuan ke malang
+ganti kotanya jadi Malang,change_location,informal,ganti kotanya jadi malang
+buatkan itinerary 1 hari di Malang,create_itinerary,formal,buatkan itinerary 1 hari di malang
+buatin jadwal liburan 1 hari ke Malang dong,create_itinerary,informal,buatin jadwal liburan 1 hari ke malang
+buatkan itinerary 2 hari di Malang,create_itinerary,formal,buatkan itinerary 2 hari di malang
+buatin jadwal liburan 2 hari ke Malang dong,create_itinerary,informal,buatin jadwal liburan 2 hari ke malang
+buatkan itinerary 3 hari di Malang,create_itinerary,formal,buatkan itinerary 3 hari di malang
+buatin jadwal liburan 3 hari ke Malang dong,create_itinerary,informal,buatin jadwal liburan 3 hari ke malang
+buatkan itinerary 4 hari di Malang,create_itinerary,formal,buatkan itinerary 4 hari di malang
+buatin jadwal liburan 4 hari ke Malang dong,create_itinerary,informal,buatin jadwal liburan 4 hari ke malang
+carikan wisata alam di Malang,search_category,formal,carikan wisata alam di malang
+rekomen tempat alam di Malang,search_category,informal,rekomendasi tempat alam di malang
+carikan wisata pantai di Malang,search_category,formal,carikan wisata pantai di malang
+rekomen tempat pantai di Malang,search_category,informal,rekomendasi tempat pantai di malang
+carikan wisata sejarah di Malang,search_category,formal,carikan wisata sejarah di malang
+rekomen tempat sejarah di Malang,search_category,informal,rekomendasi tempat sejarah di malang
+carikan wisata kuliner di Malang,search_category,formal,carikan wisata kuliner di malang
+rekomen tempat kuliner di Malang,search_category,informal,rekomendasi tempat kuliner di malang
+carikan wisata keluarga di Malang,search_category,formal,carikan wisata keluarga di malang
+rekomen tempat keluarga di Malang,search_category,informal,rekomendasi tempat keluarga di malang
+carikan wisata museum di Malang,search_category,formal,carikan wisata museum di malang
+rekomen tempat museum di Malang,search_category,informal,rekomendasi tempat museum di malang
+carikan wisata budaya di Malang,search_category,formal,carikan wisata budaya di malang
+rekomen tempat budaya di Malang,search_category,informal,rekomendasi tempat budaya di malang
+carikan tempat wisata di Makassar,search_destination,formal,carikan tempat wisata di makassar
+tempat wisata apa saja di Makassar,search_destination,formal,tempat wisata apa saja di makassar
+cari wisata di Makassar dong,search_destination,informal,cari wisata di makassar
+rekomendasi wisata terbaik di Makassar,recommend_destination,formal,rekomendasi wisata terbaik di makassar
+rekomen tempat healing di Makassar dong,recommend_destination,informal,rekomendasi tempat wisata alam relaksasi di makassar
+ada wisata yg adem di Makassar ga,recommend_destination,informal,ada wisata yang adem di makassar tidak
+tempat ngadem di Makassar di mana,recommend_destination,informal,tempat wisata alam sejuk di makassar di mana
+wisata yg worth it buat weekend di Makassar,recommend_destination,informal,wisata yang layak dikunjungi untuk akhir pekan di makassar
+yang nggak terlalu rame di Makassar ada,recommend_destination,informal,yang tidak terlalu ramai di makassar ada
+tempat yang lagi hits di Makassar,search_trending,informal,tempat yang sedang populer di makassar
+wisata yang lagi viral di tiktok sekitar Makassar,search_trending,informal,wisata yang sedang viral di tiktok sekitar makassar
+hidden gem di Makassar apa saja,search_trending,informal,destinasi tersembunyi di makassar apa saja
+destinasi populer yang sedang naik daun di Makassar,search_trending,formal,destinasi populer yang sedang sedang populer di makassar
+pindah tujuan ke Makassar,change_location,formal,pindah tujuan ke makassar
+ganti kotanya jadi Makassar,change_location,informal,ganti kotanya jadi makassar
+buatkan itinerary 1 hari di Makassar,create_itinerary,formal,buatkan itinerary 1 hari di makassar
+buatin jadwal liburan 1 hari ke Makassar dong,create_itinerary,informal,buatin jadwal liburan 1 hari ke makassar
+buatkan itinerary 2 hari di Makassar,create_itinerary,formal,buatkan itinerary 2 hari di makassar
+buatin jadwal liburan 2 hari ke Makassar dong,create_itinerary,informal,buatin jadwal liburan 2 hari ke makassar
+buatkan itinerary 3 hari di Makassar,create_itinerary,formal,buatkan itinerary 3 hari di makassar
+buatin jadwal liburan 3 hari ke Makassar dong,create_itinerary,informal,buatin jadwal liburan 3 hari ke makassar
+buatkan itinerary 4 hari di Makassar,create_itinerary,formal,buatkan itinerary 4 hari di makassar
+buatin jadwal liburan 4 hari ke Makassar dong,create_itinerary,informal,buatin jadwal liburan 4 hari ke makassar
+carikan wisata alam di Makassar,search_category,formal,carikan wisata alam di makassar
+rekomen tempat alam di Makassar,search_category,informal,rekomendasi tempat alam di makassar
+carikan wisata pantai di Makassar,search_category,formal,carikan wisata pantai di makassar
+rekomen tempat pantai di Makassar,search_category,informal,rekomendasi tempat pantai di makassar
+carikan wisata sejarah di Makassar,search_category,formal,carikan wisata sejarah di makassar
+rekomen tempat sejarah di Makassar,search_category,informal,rekomendasi tempat sejarah di makassar
+carikan wisata kuliner di Makassar,search_category,formal,carikan wisata kuliner di makassar
+rekomen tempat kuliner di Makassar,search_category,informal,rekomendasi tempat kuliner di makassar
+carikan wisata keluarga di Makassar,search_category,formal,carikan wisata keluarga di makassar
+rekomen tempat keluarga di Makassar,search_category,informal,rekomendasi tempat keluarga di makassar
+carikan wisata museum di Makassar,search_category,formal,carikan wisata museum di makassar
+rekomen tempat museum di Makassar,search_category,informal,rekomendasi tempat museum di makassar
+carikan wisata budaya di Makassar,search_category,formal,carikan wisata budaya di makassar
+rekomen tempat budaya di Makassar,search_category,informal,rekomendasi tempat budaya di makassar
+wisata alam dan pantai,mix_category,formal,wisata alam dan pantai
+"gabungkan wisata alam, pantai, dan sejarah",mix_category,formal,gabungkan wisata alam pantai dan sejarah
+campur alam sm pantai aja,mix_category,informal,campur alam sm pantai saja
+wisata pantai dan sejarah,mix_category,formal,wisata pantai dan sejarah
+"gabungkan wisata pantai, sejarah, dan kuliner",mix_category,formal,gabungkan wisata pantai sejarah dan kuliner
+campur pantai sm sejarah aja,mix_category,informal,campur pantai sm sejarah saja
+wisata sejarah dan kuliner,mix_category,formal,wisata sejarah dan kuliner
+"gabungkan wisata sejarah, kuliner, dan keluarga",mix_category,formal,gabungkan wisata sejarah kuliner dan keluarga
+campur sejarah sm kuliner aja,mix_category,informal,campur sejarah sm kuliner saja
+wisata kuliner dan keluarga,mix_category,formal,wisata kuliner dan keluarga
+"gabungkan wisata kuliner, keluarga, dan museum",mix_category,formal,gabungkan wisata kuliner keluarga dan museum
+campur kuliner sm keluarga aja,mix_category,informal,campur kuliner sm keluarga saja
+wisata keluarga dan museum,mix_category,formal,wisata keluarga dan museum
+"gabungkan wisata keluarga, museum, dan budaya",mix_category,formal,gabungkan wisata keluarga museum dan budaya
+campur keluarga sm museum aja,mix_category,informal,campur keluarga sm museum saja
+wisata museum dan budaya,mix_category,formal,wisata museum dan budaya
+"gabungkan wisata museum, budaya, dan alam",mix_category,formal,gabungkan wisata museum budaya dan alam
+campur museum sm budaya aja,mix_category,informal,campur museum sm budaya saja
+wisata budaya dan alam,mix_category,formal,wisata budaya dan alam
+"gabungkan wisata budaya, alam, dan pantai",mix_category,formal,gabungkan wisata budaya alam dan pantai
+campur budaya sm alam aja,mix_category,informal,campur budaya sm alam saja
+campurkan semua kategori wisata,mix_category,formal,campurkan semua kategori wisata
+tambah 1 hari lagi,extend_itinerary,formal,tambah 1 hari lagi
+perpanjang itinerary jadi 3 hari,extend_itinerary,formal,perpanjang itinerary jadi 3 hari
+tambahin 1 hari dong,extend_itinerary,informal,tambahkan 1 hari
+kurangi menjadi 1 hari,shorten_itinerary,formal,kurangi menjadi 1 hari
+persingkat jadi 1 hari aja,shorten_itinerary,informal,persingkat jadi 1 hari saja
+tambah 2 hari lagi,extend_itinerary,formal,tambah 2 hari lagi
+perpanjang itinerary jadi 4 hari,extend_itinerary,formal,perpanjang itinerary jadi 4 hari
+tambahin 2 hari dong,extend_itinerary,informal,tambahkan 2 hari
+kurangi menjadi 2 hari,shorten_itinerary,formal,kurangi menjadi 2 hari
+persingkat jadi 2 hari aja,shorten_itinerary,informal,persingkat jadi 2 hari saja
+tambah 3 hari lagi,extend_itinerary,formal,tambah 3 hari lagi
+perpanjang itinerary jadi 5 hari,extend_itinerary,formal,perpanjang itinerary jadi 5 hari
+tambahin 3 hari dong,extend_itinerary,informal,tambahkan 3 hari
+kurangi menjadi 3 hari,shorten_itinerary,formal,kurangi menjadi 3 hari
+persingkat jadi 3 hari aja,shorten_itinerary,informal,persingkat jadi 3 hari saja
+hari kedua khusus wisata alam,modify_itinerary,formal,hari kedua khusus wisata alam
+ubah hari pertama jadi wisata alam,modify_itinerary,formal,ubah hari pertama jadi wisata alam
+tambahkan wisata alam di hari pertama,add_destination,formal,tambahkan wisata alam di hari pertama
+tambahin tempat alam lagi,add_destination,informal,tambahkan tempat alam lagi
+hari kedua khusus wisata pantai,modify_itinerary,formal,hari kedua khusus wisata pantai
+ubah hari pertama jadi wisata pantai,modify_itinerary,formal,ubah hari pertama jadi wisata pantai
+tambahkan wisata pantai di hari pertama,add_destination,formal,tambahkan wisata pantai di hari pertama
+tambahin tempat pantai lagi,add_destination,informal,tambahkan tempat pantai lagi
+hari kedua khusus wisata sejarah,modify_itinerary,formal,hari kedua khusus wisata sejarah
+ubah hari pertama jadi wisata sejarah,modify_itinerary,formal,ubah hari pertama jadi wisata sejarah
+tambahkan wisata sejarah di hari pertama,add_destination,formal,tambahkan wisata sejarah di hari pertama
+tambahin tempat sejarah lagi,add_destination,informal,tambahkan tempat sejarah lagi
+hari kedua khusus wisata kuliner,modify_itinerary,formal,hari kedua khusus wisata kuliner
+ubah hari pertama jadi wisata kuliner,modify_itinerary,formal,ubah hari pertama jadi wisata kuliner
+tambahkan wisata kuliner di hari pertama,add_destination,formal,tambahkan wisata kuliner di hari pertama
+tambahin tempat kuliner lagi,add_destination,informal,tambahkan tempat kuliner lagi
+hari kedua khusus wisata keluarga,modify_itinerary,formal,hari kedua khusus wisata keluarga
+ubah hari pertama jadi wisata keluarga,modify_itinerary,formal,ubah hari pertama jadi wisata keluarga
+tambahkan wisata keluarga di hari pertama,add_destination,formal,tambahkan wisata keluarga di hari pertama
+tambahin tempat keluarga lagi,add_destination,informal,tambahkan tempat keluarga lagi
+hari kedua khusus wisata museum,modify_itinerary,formal,hari kedua khusus wisata museum
+ubah hari pertama jadi wisata museum,modify_itinerary,formal,ubah hari pertama jadi wisata museum
+tambahkan wisata museum di hari pertama,add_destination,formal,tambahkan wisata museum di hari pertama
+tambahin tempat museum lagi,add_destination,informal,tambahkan tempat museum lagi
+hari kedua khusus wisata budaya,modify_itinerary,formal,hari kedua khusus wisata budaya
+ubah hari pertama jadi wisata budaya,modify_itinerary,formal,ubah hari pertama jadi wisata budaya
+tambahkan wisata budaya di hari pertama,add_destination,formal,tambahkan wisata budaya di hari pertama
+tambahin tempat budaya lagi,add_destination,informal,tambahkan tempat budaya lagi
+tambahkan 1 tempat lagi,add_destination,formal,tambahkan 1 tempat lagi
+hari 1 cukup 1 tempat saja,set_destination_count,formal,hari 1 cukup 1 tempat saja
+jadikan hari 1 hanya 1 gunung saja,set_destination_count,formal,jadikan hari 1 hanya 1 gunung saja
+cukup 1 destinasi saja,set_destination_count,informal,cukup 1 destinasi saja
+maksimal 1 tempat aja,set_destination_count,informal,maksimal 1 tempat saja
+tambahkan 2 tempat lagi,add_destination,formal,tambahkan 2 tempat lagi
+hari 1 cukup 2 tempat saja,set_destination_count,formal,hari 1 cukup 2 tempat saja
+jadikan hari 1 hanya 2 gunung saja,set_destination_count,formal,jadikan hari 1 hanya 2 gunung saja
+cukup 2 destinasi saja,set_destination_count,informal,cukup 2 destinasi saja
+maksimal 2 tempat aja,set_destination_count,informal,maksimal 2 tempat saja
+tambahkan 3 tempat lagi,add_destination,formal,tambahkan 3 tempat lagi
+hari 1 cukup 3 tempat saja,set_destination_count,formal,hari 1 cukup 3 tempat saja
+jadikan hari 1 hanya 3 gunung saja,set_destination_count,formal,jadikan hari 1 hanya 3 gunung saja
+cukup 3 destinasi saja,set_destination_count,informal,cukup 3 destinasi saja
+maksimal 3 tempat aja,set_destination_count,informal,maksimal 3 tempat saja
+hapus Kawah Putih,remove_destination,formal,hapus kawah putih
+buang Kawah Putih dari itinerary,remove_destination,informal,buang kawah putih dari itinerary
+ganti Kawah Putih dengan tempat lain,replace_destination,formal,ganti kawah putih dengan tempat lain
+tidak cocok dengan Kawah Putih,replace_destination,formal,tidak cocok dengan kawah putih
+informasi wisata Kawah Putih,show_destination_detail,formal,informasi wisata kawah putih
+ceritakan tentang Kawah Putih,show_destination_detail,formal,ceritakan tentang kawah putih
+gmn kalau ke Kawah Putih,show_destination_detail,informal,bagaimana kalau ke kawah putih
+Kawah Putih ada di mana,ask_destination_location,formal,kawah putih ada di mana
+lokasi Kawah Putih dmn ya,ask_destination_location,informal,lokasi kawah putih di mana ya
+berapa harga tiket masuk Kawah Putih,ask_destination_ticket,formal,berapa harga tiket masuk kawah putih
+tiketnya Kawah Putih brp,ask_destination_ticket,informal,harga tiket kawah putih berapa
+jam buka Kawah Putih sampai kapan,ask_destination_opening_hours,formal,jam buka kawah putih sampai kapan
+bukanya Kawah Putih jam brp,ask_destination_opening_hours,informal,jam buka kawah putih jam berapa
+apa saja fasilitas di Kawah Putih,ask_destination_facilities,formal,apa saja fasilitas di kawah putih
+Kawah Putih cocok untuk keluarga ga,ask_destination_facilities,informal,kawah putih cocok untuk keluarga tidak
+apa daya tarik Kawah Putih,ask_destination_activity,formal,apa daya tarik kawah putih
+di Kawah Putih bisa ngapain aja,ask_destination_activity,informal,di kawah putih bisa ngapain saja
+tips berkunjung ke Kawah Putih,ask_destination_tips,formal,tips berkunjung ke kawah putih
+saran kalau mau ke Kawah Putih,ask_destination_tips,informal,saran kalau mau ke kawah putih
+bagaimana cara menuju ke Kawah Putih,ask_destination_access,formal,bagaimana cara menuju ke kawah putih
+akses ke Kawah Putih gmn,ask_destination_access,informal,akses ke kawah putih bagaimana
+hapus Borobudur,remove_destination,formal,hapus borobudur
+buang Borobudur dari itinerary,remove_destination,informal,buang borobudur dari itinerary
+ganti Borobudur dengan tempat lain,replace_destination,formal,ganti borobudur dengan tempat lain
+tidak cocok dengan Borobudur,replace_destination,formal,tidak cocok dengan borobudur
+informasi wisata Borobudur,show_destination_detail,formal,informasi wisata borobudur
+ceritakan tentang Borobudur,show_destination_detail,formal,ceritakan tentang borobudur
+gmn kalau ke Borobudur,show_destination_detail,informal,bagaimana kalau ke borobudur
+Borobudur ada di mana,ask_destination_location,formal,borobudur ada di mana
+lokasi Borobudur dmn ya,ask_destination_location,informal,lokasi borobudur di mana ya
+berapa harga tiket masuk Borobudur,ask_destination_ticket,formal,berapa harga tiket masuk borobudur
+tiketnya Borobudur brp,ask_destination_ticket,informal,harga tiket borobudur berapa
+jam buka Borobudur sampai kapan,ask_destination_opening_hours,formal,jam buka borobudur sampai kapan
+bukanya Borobudur jam brp,ask_destination_opening_hours,informal,jam buka borobudur jam berapa
+apa saja fasilitas di Borobudur,ask_destination_facilities,formal,apa saja fasilitas di borobudur
+Borobudur cocok untuk keluarga ga,ask_destination_facilities,informal,borobudur cocok untuk keluarga tidak
+apa daya tarik Borobudur,ask_destination_activity,formal,apa daya tarik borobudur
+di Borobudur bisa ngapain aja,ask_destination_activity,informal,di borobudur bisa ngapain saja
+tips berkunjung ke Borobudur,ask_destination_tips,formal,tips berkunjung ke borobudur
+saran kalau mau ke Borobudur,ask_destination_tips,informal,saran kalau mau ke borobudur
+bagaimana cara menuju ke Borobudur,ask_destination_access,formal,bagaimana cara menuju ke borobudur
+akses ke Borobudur gmn,ask_destination_access,informal,akses ke borobudur bagaimana
+hapus Tanah Lot,remove_destination,formal,hapus tanah lot
+buang Tanah Lot dari itinerary,remove_destination,informal,buang tanah lot dari itinerary
+ganti Tanah Lot dengan tempat lain,replace_destination,formal,ganti tanah lot dengan tempat lain
+tidak cocok dengan Tanah Lot,replace_destination,formal,tidak cocok dengan tanah lot
+informasi wisata Tanah Lot,show_destination_detail,formal,informasi wisata tanah lot
+ceritakan tentang Tanah Lot,show_destination_detail,formal,ceritakan tentang tanah lot
+gmn kalau ke Tanah Lot,show_destination_detail,informal,bagaimana kalau ke tanah lot
+Tanah Lot ada di mana,ask_destination_location,formal,tanah lot ada di mana
+lokasi Tanah Lot dmn ya,ask_destination_location,informal,lokasi tanah lot di mana ya
+berapa harga tiket masuk Tanah Lot,ask_destination_ticket,formal,berapa harga tiket masuk tanah lot
+tiketnya Tanah Lot brp,ask_destination_ticket,informal,harga tiket tanah lot berapa
+jam buka Tanah Lot sampai kapan,ask_destination_opening_hours,formal,jam buka tanah lot sampai kapan
+bukanya Tanah Lot jam brp,ask_destination_opening_hours,informal,jam buka tanah lot jam berapa
+apa saja fasilitas di Tanah Lot,ask_destination_facilities,formal,apa saja fasilitas di tanah lot
+Tanah Lot cocok untuk keluarga ga,ask_destination_facilities,informal,tanah lot cocok untuk keluarga tidak
+apa daya tarik Tanah Lot,ask_destination_activity,formal,apa daya tarik tanah lot
+di Tanah Lot bisa ngapain aja,ask_destination_activity,informal,di tanah lot bisa ngapain saja
+tips berkunjung ke Tanah Lot,ask_destination_tips,formal,tips berkunjung ke tanah lot
+saran kalau mau ke Tanah Lot,ask_destination_tips,informal,saran kalau mau ke tanah lot
+bagaimana cara menuju ke Tanah Lot,ask_destination_access,formal,bagaimana cara menuju ke tanah lot
+akses ke Tanah Lot gmn,ask_destination_access,informal,akses ke tanah lot bagaimana
+hapus Gunung Tangkuban Perahu,remove_destination,formal,hapus gunung tangkuban perahu
+buang Gunung Tangkuban Perahu dari itinerary,remove_destination,informal,buang gunung tangkuban perahu dari itinerary
+ganti Gunung Tangkuban Perahu dengan tempat lain,replace_destination,formal,ganti gunung tangkuban perahu dengan tempat lain
+tidak cocok dengan Gunung Tangkuban Perahu,replace_destination,formal,tidak cocok dengan gunung tangkuban perahu
+informasi wisata Gunung Tangkuban Perahu,show_destination_detail,formal,informasi wisata gunung tangkuban perahu
+ceritakan tentang Gunung Tangkuban Perahu,show_destination_detail,formal,ceritakan tentang gunung tangkuban perahu
+gmn kalau ke Gunung Tangkuban Perahu,show_destination_detail,informal,bagaimana kalau ke gunung tangkuban perahu
+Gunung Tangkuban Perahu ada di mana,ask_destination_location,formal,gunung tangkuban perahu ada di mana
+lokasi Gunung Tangkuban Perahu dmn ya,ask_destination_location,informal,lokasi gunung tangkuban perahu di mana ya
+berapa harga tiket masuk Gunung Tangkuban Perahu,ask_destination_ticket,formal,berapa harga tiket masuk gunung tangkuban perahu
+tiketnya Gunung Tangkuban Perahu brp,ask_destination_ticket,informal,harga tiket gunung tangkuban perahu berapa
+jam buka Gunung Tangkuban Perahu sampai kapan,ask_destination_opening_hours,formal,jam buka gunung tangkuban perahu sampai kapan
+bukanya Gunung Tangkuban Perahu jam brp,ask_destination_opening_hours,informal,jam buka gunung tangkuban perahu jam berapa
+apa saja fasilitas di Gunung Tangkuban Perahu,ask_destination_facilities,formal,apa saja fasilitas di gunung tangkuban perahu
+Gunung Tangkuban Perahu cocok untuk keluarga ga,ask_destination_facilities,informal,gunung tangkuban perahu cocok untuk keluarga tidak
+apa daya tarik Gunung Tangkuban Perahu,ask_destination_activity,formal,apa daya tarik gunung tangkuban perahu
+di Gunung Tangkuban Perahu bisa ngapain aja,ask_destination_activity,informal,di gunung tangkuban perahu bisa ngapain saja
+tips berkunjung ke Gunung Tangkuban Perahu,ask_destination_tips,formal,tips berkunjung ke gunung tangkuban perahu
+saran kalau mau ke Gunung Tangkuban Perahu,ask_destination_tips,informal,saran kalau mau ke gunung tangkuban perahu
+bagaimana cara menuju ke Gunung Tangkuban Perahu,ask_destination_access,formal,bagaimana cara menuju ke gunung tangkuban perahu
+akses ke Gunung Tangkuban Perahu gmn,ask_destination_access,informal,akses ke gunung tangkuban perahu bagaimana
+hapus Danau Toba,remove_destination,formal,hapus danau toba
+buang Danau Toba dari itinerary,remove_destination,informal,buang danau toba dari itinerary
+ganti Danau Toba dengan tempat lain,replace_destination,formal,ganti danau toba dengan tempat lain
+tidak cocok dengan Danau Toba,replace_destination,formal,tidak cocok dengan danau toba
+informasi wisata Danau Toba,show_destination_detail,formal,informasi wisata danau toba
+ceritakan tentang Danau Toba,show_destination_detail,formal,ceritakan tentang danau toba
+gmn kalau ke Danau Toba,show_destination_detail,informal,bagaimana kalau ke danau toba
+Danau Toba ada di mana,ask_destination_location,formal,danau toba ada di mana
+lokasi Danau Toba dmn ya,ask_destination_location,informal,lokasi danau toba di mana ya
+berapa harga tiket masuk Danau Toba,ask_destination_ticket,formal,berapa harga tiket masuk danau toba
+tiketnya Danau Toba brp,ask_destination_ticket,informal,harga tiket danau toba berapa
+jam buka Danau Toba sampai kapan,ask_destination_opening_hours,formal,jam buka danau toba sampai kapan
+bukanya Danau Toba jam brp,ask_destination_opening_hours,informal,jam buka danau toba jam berapa
+apa saja fasilitas di Danau Toba,ask_destination_facilities,formal,apa saja fasilitas di danau toba
+Danau Toba cocok untuk keluarga ga,ask_destination_facilities,informal,danau toba cocok untuk keluarga tidak
+apa daya tarik Danau Toba,ask_destination_activity,formal,apa daya tarik danau toba
+di Danau Toba bisa ngapain aja,ask_destination_activity,informal,di danau toba bisa ngapain saja
+tips berkunjung ke Danau Toba,ask_destination_tips,formal,tips berkunjung ke danau toba
+saran kalau mau ke Danau Toba,ask_destination_tips,informal,saran kalau mau ke danau toba
+bagaimana cara menuju ke Danau Toba,ask_destination_access,formal,bagaimana cara menuju ke danau toba
+akses ke Danau Toba gmn,ask_destination_access,informal,akses ke danau toba bagaimana
+hapus Raja Ampat,remove_destination,formal,hapus raja ampat
+buang Raja Ampat dari itinerary,remove_destination,informal,buang raja ampat dari itinerary
+ganti Raja Ampat dengan tempat lain,replace_destination,formal,ganti raja ampat dengan tempat lain
+tidak cocok dengan Raja Ampat,replace_destination,formal,tidak cocok dengan raja ampat
+informasi wisata Raja Ampat,show_destination_detail,formal,informasi wisata raja ampat
+ceritakan tentang Raja Ampat,show_destination_detail,formal,ceritakan tentang raja ampat
+gmn kalau ke Raja Ampat,show_destination_detail,informal,bagaimana kalau ke raja ampat
+Raja Ampat ada di mana,ask_destination_location,formal,raja ampat ada di mana
+lokasi Raja Ampat dmn ya,ask_destination_location,informal,lokasi raja ampat di mana ya
+berapa harga tiket masuk Raja Ampat,ask_destination_ticket,formal,berapa harga tiket masuk raja ampat
+tiketnya Raja Ampat brp,ask_destination_ticket,informal,harga tiket raja ampat berapa
+jam buka Raja Ampat sampai kapan,ask_destination_opening_hours,formal,jam buka raja ampat sampai kapan
+bukanya Raja Ampat jam brp,ask_destination_opening_hours,informal,jam buka raja ampat jam berapa
+apa saja fasilitas di Raja Ampat,ask_destination_facilities,formal,apa saja fasilitas di raja ampat
+Raja Ampat cocok untuk keluarga ga,ask_destination_facilities,informal,raja ampat cocok untuk keluarga tidak
+apa daya tarik Raja Ampat,ask_destination_activity,formal,apa daya tarik raja ampat
+di Raja Ampat bisa ngapain aja,ask_destination_activity,informal,di raja ampat bisa ngapain saja
+tips berkunjung ke Raja Ampat,ask_destination_tips,formal,tips berkunjung ke raja ampat
+saran kalau mau ke Raja Ampat,ask_destination_tips,informal,saran kalau mau ke raja ampat
+bagaimana cara menuju ke Raja Ampat,ask_destination_access,formal,bagaimana cara menuju ke raja ampat
+akses ke Raja Ampat gmn,ask_destination_access,informal,akses ke raja ampat bagaimana
+buat ulang dengan budget Rp300.000,change_budget,formal,untuk ulang dengan budget rp300 000
+ubah budget menjadi Rp300.000,change_budget,formal,ubah budget menjadi rp300 000
+budgetnya Rp300.000 aja ya,change_budget,informal,budgetnya rp300 000 saja ya
+buat ulang dengan budget Rp500.000,change_budget,formal,untuk ulang dengan budget rp500 000
+ubah budget menjadi Rp500.000,change_budget,formal,ubah budget menjadi rp500 000
+budgetnya Rp500.000 aja ya,change_budget,informal,budgetnya rp500 000 saja ya
+buat ulang dengan budget 1 juta,change_budget,formal,untuk ulang dengan budget 1 juta
+ubah budget menjadi 1 juta,change_budget,formal,ubah budget menjadi 1 juta
+budgetnya 1 juta aja ya,change_budget,informal,budgetnya 1 juta saja ya
+buat ulang dengan budget 500rb,change_budget,formal,untuk ulang dengan budget 500rb
+ubah budget menjadi 500rb,change_budget,formal,ubah budget menjadi 500rb
+budgetnya 500rb aja ya,change_budget,informal,budgetnya 500rb saja ya
+halo,greeting,formal,halo
+hai,greeting,formal,hai
+selamat pagi,greeting,formal,selamat pagi
+selamat siang,greeting,formal,selamat siang
+permisi,greeting,formal,permisi
+halo travelmate,greeting,formal,halo travelmate
+bro,greeting,informal,bro
+halo min,greeting,informal,halo
+pagi min,greeting,informal,pagi
+kuy min,greeting,informal,ayo
+apa yang bisa kamu lakukan,general_question,formal,apa yang bisa kamu lakukan
+fitur apa saja yang tersedia,general_question,formal,fitur apa saja yang tersedia
+bagaimana cara menggunakan travelmate,general_question,formal,bagaimana cara menggunakan travelmate
+terima kasih banyak,general_question,formal,terima kasih banyak
+makasih atas bantuannya,general_question,informal,terima kasih atas bantuannya
+oke makasih bro,general_question,informal,oke terima kasih
+siapa kamu,general_question,formal,siapa kamu
+bisa bantu apa saja,general_question,formal,bisa bantu apa saja

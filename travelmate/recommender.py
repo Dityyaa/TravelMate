@@ -1,7 +1,7 @@
 import os
 import re
 import difflib
-from typing import List, Optional, Dict, Any
+from typing import List, Optional, Dict, Any, Tuple
 import pandas as pd
 
 from .config import CATEGORY_SYNONYMS, CITY_ALIASES, CITY_BBOXES, DATA_CLEAN_PATH
@@ -168,3 +168,60 @@ def format_destination_detail(row: pd.Series) -> str:
         f"- Koordinat: {val('latitude')}, {val('longitude')}\n"
         f"- Sumber: {val('source_url')}"
     )
+
+
+def recommend_with_preferences(
+    df: pd.DataFrame,
+    location: Optional[str] = None,
+    categories: Optional[List[str]] = None,
+    preferences: Optional[List[str]] = None,
+    budget: Optional[int] = None,
+    exclude: Optional[List[str]] = None,
+    limit: int = 10,
+) -> Tuple[pd.DataFrame, List[str]]:
+    """
+    Recommend destinations tailored to user preferences ('sejuk', 'relaksasi', 'tidak_ramai', 'worth_it', 'spot_foto')
+    and return transparent reasons.
+    """
+    prefs = preferences or []
+    eff_cats = list(categories or [])
+    reasons: List[str] = []
+
+    if not eff_cats:
+        if "sejuk" in prefs or "relaksasi" in prefs:
+            eff_cats = ["alam", "pegunungan"]
+            reasons.append("Dipilih kategori `alam` & `pegunungan` karena sesuai kebutuhan suasana sejuk/relaksasi.")
+        elif "spot_foto" in prefs:
+            eff_cats = ["alam", "budaya", "pantai"]
+            reasons.append("Dipilih kategori `alam`, `budaya`, dan `pantai` yang banyak memiliki titik pandang/spot foto.")
+
+    res = search_destinations(
+        df,
+        location=location,
+        categories=eff_cats or None,
+        budget=budget,
+        exclude=exclude,
+        limit=max(limit * 2, 20),
+    )
+    if res.empty:
+        return res, reasons
+
+    if "tidak_ramai" in prefs:
+        # Prefer nature_reserve, viewpoint, waterfall, camp_site over theme_park/zoo
+        quiet_cats = {"nature_reserve", "viewpoint", "waterfall", "camp_site", "picnic_site", "peak", "hot_spring"}
+        res = res.copy()
+        res["_quiet_score"] = res["category"].fillna("").str.lower().apply(lambda c: 1 if c in quiet_cats else 0)
+        res = res.sort_values("_quiet_score", ascending=False).drop(columns=["_quiet_score"])
+        reasons.append("Diprioritaskan kategori alami/terbuka (`nature_reserve`, `viewpoint`, `waterfall`, `peak`) untuk menghindari keramaian taman hiburan.")
+
+    if "worth_it" in prefs:
+        res = res.copy()
+        res["_info_score"] = (
+            res["address"].notna().astype(int)
+            + res["opening_hours"].notna().astype(int)
+            + res["entrance_fee"].notna().astype(int)
+        )
+        res = res.sort_values("_info_score", ascending=False).drop(columns=["_info_score"])
+        reasons.append("Diurutkan berdasarkan kelengkapan informasi destinasi di dataset (alamat, jam buka, tarif jika tersedia).")
+
+    return res.head(limit).reset_index(drop=True), reasons

@@ -8,6 +8,7 @@ PLOTS_DIR = os.path.join(OUTPUT_DIR, "plots")
 
 DATA_CLEAN_PATH = os.path.join(DATASETS_DIR, "travel_destinations_clean.csv")
 INTENTS_16_PATH = os.path.join(DATASETS_DIR, "travel_intents_16.csv")
+INTENTS_25_PATH = os.path.join(DATASETS_DIR, "travel_intents_25.csv")
 TFIDF_MODEL_PATH = os.path.join(MODELS_DIR, "travelmate_intent_model.joblib")
 INDOBERT_LITE_DIR = os.path.join(MODELS_DIR, "indobert_lite_intent_model")
 INDOBERT_RESULTS_DIR = os.path.join(OUTPUT_DIR, "results_lite")
@@ -35,21 +36,30 @@ INDOBERT_CONFIG = {
 }
 
 INTENT_LABELS = [
+    "greeting",
     "search_destination",
     "search_category",
+    "recommend_destination",
+    "search_trending",
+    "show_destination_detail",
+    "ask_destination_location",
+    "ask_destination_ticket",
+    "ask_destination_opening_hours",
+    "ask_destination_facilities",
+    "ask_destination_activity",
+    "ask_destination_tips",
+    "ask_destination_access",
     "create_itinerary",
+    "modify_itinerary",
     "extend_itinerary",
     "shorten_itinerary",
-    "modify_itinerary",
     "add_destination",
     "remove_destination",
     "replace_destination",
+    "set_destination_count",
     "mix_category",
     "change_location",
     "change_budget",
-    "show_destination_detail",
-    "recommend_destination",
-    "greeting",
     "general_question",
 ]
 
@@ -102,4 +112,5 @@ CITY_ALIASES = {
     "kuta": "Bali",
     "batu": "Malang",
     "toba": "Danau Toba",
+    "jabar": "Bandung",
 }

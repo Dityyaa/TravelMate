@@ -3,6 +3,8 @@ import difflib
 from typing import Dict, List, Optional, Any
 
 from .config import ALL_CATEGORIES, CATEGORY_SYNONYMS, CITY_ALIASES, CITY_BBOXES
+from .slang_normalizer import normalize_slang
+from .destination_knowledge import PUBLIC_KNOWLEDGE_BASE
 
 ORDINAL_DAY_MAP = {
     "pertama": 1, "kesatu": 1, "satu": 1,
@@ -191,13 +193,61 @@ def extract_duration_days(text: str, current_duration: Optional[int] = None) -> 
 def extract_preferences(text: str) -> List[str]:
     q = normalize_text(text)
     prefs = []
-    if any(w in q for w in ["hemat", "murah", "gratis", "terjangkau"]):
+    if any(w in q for w in ["hemat", "murah", "gratis", "terjangkau", "murmer"]):
         prefs.append("hemat")
     if any(w in q for w in ["pertahankan", "jangan hapus", "tetap ada", "sudah ada"]):
         prefs.append("keep_existing")
-    if any(w in q for w in ["santai", "tidak padat"]):
-        prefs.append("santai")
-    return prefs
+    if any(w in q for w in ["santai", "tidak padat", "healing", "relaksasi"]):
+        prefs.append("relaksasi")
+    if any(w in q for w in ["adem", "ngadem", "sejuk", "dingin"]):
+        prefs.append("sejuk")
+    if any(p in q for p in ["tidak terlalu rame", "nggak terlalu rame", "ga terlalu rame", "tidak ramai", "sepi", "tenang"]):
+        prefs.append("tidak_ramai")
+    if "worth it" in q or "layak dikunjungi" in q:
+        prefs.append("worth_it")
+    if any(w in q for w in ["foto", "instagramable", "estetik"]):
+        prefs.append("spot_foto")
+    return list(dict.fromkeys(prefs))
+
+
+def extract_popularity_preference(text: str) -> Optional[str]:
+    q = normalize_text(text)
+    if "hidden gem" in q or "tersembunyi" in q:
+        return "hidden_gem"
+    if "viral" in q or "tiktok" in q:
+        return "viral"
+    if any(w in q for w in ["hits", "naik daun", "populer", "trending", "ramai dikunjungi"]):
+        return "hits"
+    if any(p in q for p in ["tidak terlalu rame", "nggak terlalu rame", "tidak ramai", "sepi"]):
+        return "sepi"
+    return None
+
+
+def extract_time_period(text: str) -> Optional[str]:
+    q = normalize_text(text)
+    for period, words in {
+        "akhir_pekan": ["weekend", "akhir pekan", "sabtu", "minggu"],
+        "pagi": ["pagi"],
+        "siang": ["siang"],
+        "sore": ["sore"],
+        "malam": ["malam"],
+    }.items():
+        if any(w in q for w in words):
+            return period
+    return None
+
+
+def extract_destination_name(text: str, known_destinations: Optional[List[str]] = None) -> Optional[str]:
+    q = normalize_text(text)
+    for kb in PUBLIC_KNOWLEDGE_BASE:
+        for alias in [kb["name"].lower()] + kb["aliases"]:
+            if alias in q:
+                return kb["name"]
+    if known_destinations:
+        for name in sorted(known_destinations, key=len, reverse=True):
+            if name and len(name) >= 4 and name.lower() in q:
+                return name
+    return None
 
 
 def extract_destination_targets(text: str, known_destinations: Optional[List[str]] = None) -> Dict[str, Any]:
@@ -382,28 +432,40 @@ def determine_quantity_scope(text: str, qty_info: Dict[str, Any], categories: Li
 
 
 def extract_slots(text: str, current_state: Optional[Dict[str, Any]] = None, known_destinations: Optional[List[str]] = None) -> Dict[str, Any]:
-    """Extract all structured slots from user message without overwriting unrelated context."""
+    """Extract all structured slots from user message after slang normalization without overwriting unrelated context."""
+    slang_info = normalize_slang(text)
+    norm_text = slang_info["normalized_text"]
+
     cur_dur = (current_state or {}).get("duration_days")
-    dur_info = extract_duration_days(text, current_duration=cur_dur)
-    dest_info = extract_destination_targets(text, known_destinations=known_destinations)
-    day_rules = extract_day_rules(text)
-    qty_info = extract_quantity(text)
-    categories = extract_categories(text)
-    qty_scope = determine_quantity_scope(text, qty_info, categories, day_rules)
+    dur_info = extract_duration_days(norm_text, current_duration=cur_dur)
+    dest_info = extract_destination_targets(norm_text, known_destinations=known_destinations)
+    day_rules = extract_day_rules(norm_text)
+    qty_info = extract_quantity(norm_text)
+    categories = extract_categories(norm_text)
+    qty_scope = determine_quantity_scope(norm_text, qty_info, categories, day_rules)
+
+    prefs = list(dict.fromkeys(extract_preferences(text) + slang_info["preferences_inferred"]))
 
     return {
-        "location": extract_location(text),
+        "original_text": slang_info["original_text"],
+        "normalized_text": norm_text,
+        "slang_replacements": slang_info["slang_replacements"],
+        "has_negation": slang_info["has_negation"],
+        "location": extract_location(norm_text) or extract_location(text),
+        "destination_name": extract_destination_name(text, known_destinations=known_destinations),
         "duration_days": dur_info["duration_days"],
         "delta_days": dur_info["delta_days"],
         "categories": categories,
-        "budget": extract_budget(text),
-        "number_of_people": extract_number_of_people(text),
-        "travel_preferences": extract_preferences(text),
+        "budget": extract_budget(text) or extract_budget(norm_text),
+        "number_of_people": extract_number_of_people(norm_text),
+        "travel_preferences": prefs,
+        "popularity_preference": extract_popularity_preference(text),
+        "time_period": extract_time_period(text),
         "destination_to_add": dest_info["destination_to_add"],
         "destination_to_remove": dest_info["destination_to_remove"],
         "destination_to_replace": dest_info["destination_to_replace"],
         "add_count": dest_info["add_count"],
-        "day_number": extract_day_number(text),
+        "day_number": extract_day_number(norm_text),
         "day_rules": day_rules,
         "requested_count": qty_info["requested_count"],
         "quantity_mode": qty_info["quantity_mode"],

@@ -90,6 +90,9 @@ budget_val = cur_state.get("budget")
 budget_str = f"Rp{budget_val:,}".replace(",", ".") if budget_val else "-"
 st.sidebar.write(f"**Budget:** {budget_str}")
 st.sidebar.write(f"**Jumlah Orang:** {cur_state.get('number_of_people') or '-'}")
+st.sidebar.write(f"**Destinasi Terakhir:** {cur_state.get('last_destination') or '-'}")
+prefs_list = cur_state.get("travel_preferences") or []
+st.sidebar.write(f"**Preferensi:** {', '.join(prefs_list) if prefs_list else '-'}")
 
 st.sidebar.markdown("---")
 st.sidebar.metric("Total Destinasi", f"{len(destinations_df):,}" if not destinations_df.empty else "0")
@@ -125,9 +128,9 @@ with tab_chat:
         ]
 
     sample_cols = st.columns(4)
-    for col, city_name in zip(sample_cols, ["Bandung", "Bali", "Yogyakarta", "Jakarta"]):
-        if col.button(f"📍 {city_name}", key=f"quick_city_{city_name}", use_container_width=True):
-            st.session_state["_pending_prompt"] = city_name
+    for col, prompt_txt in zip(sample_cols, ["Bandung", "Tempat ngadem di Bandung", "Informasi wisata Kawah Putih", "Wisata viral di Bandung"]):
+        if col.button(f"✨ {prompt_txt}", key=f"quick_city_{prompt_txt}", use_container_width=True):
+            st.session_state["_pending_prompt"] = prompt_txt
 
     for msg in st.session_state.messages:
         with st.chat_message(msg["role"]):
@@ -159,7 +162,11 @@ with tab_chat:
             backend=selected_backend,
         )
         st.session_state.agent_state = new_state
-        meta_info = f"Model: `{selected_backend}` | Intent: `{intent}` | Confidence: `{conf:.2f}`"
+        slang_trace = new_state.get("last_slang_trace") or {}
+        norm_note = ""
+        if slang_trace.get("replacements"):
+            norm_note = f" | Normalisasi: `{slang_trace.get('normalized')}`"
+        meta_info = f"Model: `{selected_backend}` | Intent: `{intent}` | Confidence: `{conf:.2f}`{norm_note}"
         st.session_state.messages.append({
             "role": "assistant",
             "content": reply_text,
@@ -236,7 +243,7 @@ with tab_itinerary:
 
 # --- TAB 4: Model & Evaluation ---
 with tab_eval:
-    st.subheader("Performa Model Klasifikasi 16 Intent")
+    st.subheader("Performa Model Klasifikasi 25 Intent (Formal & Bahasa Gaul)")
     report_path = os.path.join(OUTPUT_DIR, "model_comparison_report.json")
     if os.path.exists(report_path):
         with open(report_path, "r", encoding="utf-8") as f:
@@ -244,19 +251,19 @@ with tab_eval:
         tf = rep.get("tfidf_baseline", {})
         ib = rep.get("indobert_lite_base_p2", {})
         m1, m2, m3 = st.columns(3)
-        m1.metric("TF-IDF + Logistic Regression", f"{tf.get('accuracy', 0)*100:.2f}%", f"Macro-F1: {tf.get('macro_f1', 0):.4f}")
-        m2.metric("IndoBERT-lite-base-p2", f"{ib.get('accuracy', 0)*100:.2f}%", f"Macro-F1: {ib.get('macro_f1', 0):.4f}")
-        m3.metric("Dataset Destinasi Bersih", f"{len(destinations_df):,}", f"{rep.get('dataset_rows', 0)} data intent")
+        m1.metric("TF-IDF + Logistic Regression", f"{tf.get('accuracy', 0)*100:.2f}%", f"Formal: {tf.get('formal_accuracy', 0)*100:.1f}% | Gaul: {tf.get('informal_slang_accuracy', 0)*100:.1f}%")
+        m2.metric("IndoBERT-lite-base-p2", f"{ib.get('accuracy', 0)*100:.2f}%", f"Formal: {ib.get('formal_accuracy', 0)*100:.1f}% | Gaul: {ib.get('informal_slang_accuracy', 0)*100:.1f}%")
+        m3.metric("Dataset Destinasi Bersih", f"{len(destinations_df):,}", f"{rep.get('dataset_rows', 0)} data intent ({rep.get('num_intents', 25)} intent)")
 
     p1, p2 = st.columns(2)
     cm_ib_16 = os.path.join(PLOTS_DIR, "confusion_matrix_indobert_lite.png")
-    cm_tf_16 = os.path.join(PLOTS_DIR, "confusion_matrix_tfidf_16.png")
+    cm_tf_25 = os.path.join(PLOTS_DIR, "confusion_matrix_tfidf_25.png")
     cat_plot = os.path.join(PLOTS_DIR, "top_15_categories.png")
     with p1:
         if os.path.exists(cm_ib_16):
-            st.image(cm_ib_16, caption="Confusion Matrix — indobenchmark/indobert-lite-base-p2 (16 Intent)")
+            st.image(cm_ib_16, caption="Confusion Matrix — indobenchmark/indobert-lite-base-p2 (25 Intent)")
         if os.path.exists(cat_plot):
             st.image(cat_plot, caption="15 Kategori Destinasi Terbanyak (OpenStreetMap)")
     with p2:
-        if os.path.exists(cm_tf_16):
-            st.image(cm_tf_16, caption="Confusion Matrix — TF-IDF + Logistic Regression (16 Intent)")
+        if os.path.exists(cm_tf_25):
+            st.image(cm_tf_25, caption="Confusion Matrix — TF-IDF + Logistic Regression (25 Intent)")

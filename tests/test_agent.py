@@ -7,6 +7,9 @@ from travelmate.recommender import load_destinations_df, search_destinations, fo
 from travelmate.intent import IntentClassifier
 from travelmate.agent import TravelMateAgent, create_initial_state
 from travelmate.slot_filling import extract_slots
+from travelmate.slang_normalizer import normalize_slang
+from travelmate.destination_knowledge import resolve_destination_entity, UNVERIFIED_MSG
+from travelmate.social_recommendation import get_trending_recommendations
 
 
 def run_tests():
@@ -352,7 +355,71 @@ def run_tests():
     reply, out_df, intent, _, sk3 = ask(sk3, "Semua destinasi cukup 1 saja")
     assert len(out_df) == 1, f"K5 expected 1 total destination, got {len(out_df)}"
 
-    print(f"ALL 45 AUTOMATED SCENARIO TESTS PASSED! (Backend: {backend})")
+    # === 10+ MASTER PROMPT SCENARIO TESTS (SLANG, KNOWLEDGE, SOCIAL TREND) ===
+    # A. Bahasa gaul & negasi preservation
+    sn1 = normalize_slang("Bro, rekomen tempat healing yg nggak terlalu rame dong")
+    assert "tidak" in sn1["normalized_text"] and sn1["has_negation"] is True
+    assert "relaksasi" in sn1["preferences_inferred"] and "tidak_ramai" in sn1["preferences_inferred"]
+
+    sn2 = normalize_slang("Tempat ngadem di Bandung di mana?")
+    assert "sejuk" in sn2["preferences_inferred"]
+
+    sa1 = new_chat()
+    reply, out_df, intent, _, sa1 = ask(sa1, "Tempat ngadem di Bandung di mana?")
+    assert sa1["location"] == "Bandung" and len(out_df) > 0
+
+    sa2 = new_chat()
+    reply, out_df, intent, _, sa2 = ask(sa2, "Wisata yg worth it buat weekend di Bali")
+    assert sa2["location"] == "Bali" and len(out_df) > 0
+
+    sa3 = new_chat()
+    reply, out_df, intent, _, sa3 = ask(sa3, "Ada wisata yg adem di Yogyakarta ga?")
+    assert sa3["location"] == "Yogyakarta" and len(out_df) > 0
+
+    # E. Destination Knowledge Engine + Follow-up Memory
+    se = new_chat()
+    reply, out_df, intent, _, se = ask(se, "Informasi wisata Kawah Putih")
+    assert intent == "show_destination_detail" and se["last_destination"] == "Kawah Putih"
+    assert "Kawah Putih" in reply and "Sumber:" in reply
+
+    reply, _, intent, _, se = ask(se, "Kawah Putih Ciwidey ada di mana?")
+    assert intent == "ask_destination_location" and "Ciwidey" in reply
+
+    reply, _, intent, _, se = ask(se, "Tiketnya brp?")
+    assert intent == "ask_destination_ticket" and "Kawah Putih" in reply
+    assert UNVERIFIED_MSG in reply  # Never fabricates ticket price!
+
+    reply, _, intent, _, se = ask(se, "Jam bukanya sampai kapan?")
+    assert intent == "ask_destination_opening_hours" and "Kawah Putih" in reply
+
+    reply, _, intent, _, se = ask(se, "Apa saja fasilitasnya?")
+    assert intent == "ask_destination_facilities" and "parkir" in reply.lower()
+
+    reply, _, intent, _, se = ask(se, "Apa daya tariknya?")
+    assert intent == "ask_destination_activity" and "kawah" in reply.lower()
+
+    reply, _, intent, _, se = ask(se, "Bagaimana cara menuju ke sana?")
+    assert intent == "ask_destination_access" and "Soreang" in reply
+
+    # Entity alias resolution unit test
+    ent = resolve_destination_entity("wisata kawah putih bandung", df)
+    assert ent is not None and ent["name"] == "Kawah Putih"
+
+    # F. Social Media & Public Trend Engine
+    sf1 = new_chat()
+    reply, out_df, intent, _, sf1 = ask(sf1, "Wisata yang lagi viral di TikTok di Bandung apa?")
+    assert intent == "search_trending" and ("TikTok" in reply or "tren" in reply.lower())
+    assert "Kawah Putih" in reply
+
+    sf2 = new_chat()
+    reply, out_df, intent, _, sf2 = ask(sf2, "Carikan hidden gem di Lombok")
+    assert intent == "search_trending" and sf2["location"] == "Lombok"
+    assert "Pantai Pink" in reply
+
+    trend_unit = get_trending_recommendations(df, location="Bandung", preference="viral")
+    assert len(trend_unit["items"]) > 0 and "status" in str(trend_unit["items"][0]["trend_status"]) or trend_unit["items"][0]["trend_status"]
+
+    print(f"ALL 57 AUTOMATED SCENARIO TESTS PASSED! (Backend: {backend})")
 
 
 if __name__ == "__main__":

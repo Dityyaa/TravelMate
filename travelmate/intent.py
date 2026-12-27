@@ -79,9 +79,10 @@ def resolve_intent(
     slots: Dict[str, Any],
     state: Dict[str, Any],
 ) -> Tuple[str, float]:
-    """Combine ML prediction with conversation context and extracted slots."""
-    q = normalize_text(text)
-    toks = tokenize(text)
+    """Combine ML prediction (on normalized text) with conversation context and extracted slots."""
+    q = normalize_text(slots.get("normalized_text") or text)
+    q_orig = normalize_text(text)
+    toks = tokenize(q)
     has_itin = bool(state.get("itinerary"))
     cur_days = state.get("duration_days") or (len(state["itinerary"]) if has_itin else 0)
 
@@ -97,7 +98,47 @@ def resolve_intent(
     ):
         return "modify_itinerary", max(ml_conf, 0.94)
 
-    # 0b. Quantity-based follow-up on search recommendations (when no active itinerary)
+    # 0b. Destination Knowledge questions (explicit destination_name OR follow-up on last_destination)
+    has_dest_ref = bool(slots.get("destination_name")) or bool(state.get("last_destination"))
+    if any(w in q for w in ["harga tiket", "tiket masuk", "htm", "biaya masuk"]) or "tiket" in q_orig:
+        if has_dest_ref:
+            return "ask_destination_ticket", max(ml_conf, 0.92)
+    if any(w in q for w in ["jam buka", "jam tutup", "buka sampai", "operasional"]):
+        if has_dest_ref:
+            return "ask_destination_opening_hours", max(ml_conf, 0.92)
+    if any(w in q for w in ["fasilitas", "cocok untuk keluarga", "ramah keluarga"]):
+        if has_dest_ref:
+            return "ask_destination_facilities", max(ml_conf, 0.92)
+    if any(w in q for w in ["daya tarik", "aktivitas", "bisa ngapain", "kegiatan"]):
+        if has_dest_ref:
+            return "ask_destination_activity", max(ml_conf, 0.92)
+    if any(w in q for w in ["tips", "saran berkunjung", "persiapan"]):
+        if has_dest_ref:
+            return "ask_destination_tips", max(ml_conf, 0.92)
+    if any(w in q for w in ["cara menuju", "akses", "rute ke", "ke sana", "arah ke"]):
+        if has_dest_ref:
+            return "ask_destination_access", max(ml_conf, 0.92)
+    if any(w in q for w in ["ada di mana", "di mana", "lokasi", "alamat", "letak"]) and slots.get("destination_name"):
+        return "ask_destination_location", max(ml_conf, 0.92)
+    if slots.get("destination_name") and not slots.get("duration_days") and not fuzzy_any(toks, ITIN_KW, cutoff=0.68):
+        if not (
+            slots.get("destination_to_remove")
+            or slots.get("destination_to_replace")
+            or slots.get("destination_to_add")
+            or fuzzy_any(toks, REMOVE_KW + REPLACE_KW + ["tambah", "tambahkan"], cutoff=0.78)
+        ):
+            if any(w in q for w in ["informasi", "ceritakan", "tentang", "jelaskan", "bagaimana kalau ke", "info"]):
+                return "show_destination_detail", max(ml_conf, 0.92)
+            if not slots.get("location") and not slots.get("categories"):
+                return "show_destination_detail", max(ml_conf, 0.88)
+
+    # 0c. Social trend / viral / hits / hidden gem
+    if slots.get("popularity_preference") in ("viral", "hits", "hidden_gem") or any(
+        p in q_orig for p in ["tiktok", "viral", "lagi hits", "hidden gem", "naik daun", "ramai dikunjungi"]
+    ):
+        return "search_trending", max(ml_conf, 0.92)
+
+    # 0d. Quantity-based follow-up on search recommendations (when no active itinerary)
     if not has_itin and state.get("last_shown"):
         if slots.get("quantity_mode") == "add":
             return "add_destination", max(ml_conf, 0.90)

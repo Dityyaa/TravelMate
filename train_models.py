@@ -32,113 +32,129 @@ from travelmate.config import (
     MODELS_DIR,
     PLOTS_DIR,
     OUTPUT_DIR,
-    INTENTS_16_PATH,
+    INTENTS_25_PATH,
     TFIDF_MODEL_PATH,
     INDOBERT_LITE_DIR,
     INDOBERT_RESULTS_DIR,
     INDOBERT_CONFIG,
 )
+from travelmate.slang_normalizer import normalize_slang
 
 for d in (DATASETS_DIR, MODELS_DIR, PLOTS_DIR, INDOBERT_LITE_DIR, INDOBERT_RESULTS_DIR):
     os.makedirs(d, exist_ok=True)
 
 
-def build_16_intent_dataset() -> pd.DataFrame:
+def build_25_intent_dataset() -> pd.DataFrame:
     cities = [
         "Jakarta", "Bandung", "Yogyakarta", "Surabaya", "Bali", "Lombok",
         "Medan", "Padang", "Palembang", "Semarang", "Malang", "Makassar",
     ]
     categories = ["alam", "pantai", "sejarah", "kuliner", "keluarga", "museum", "budaya"]
-    places = ["Kawah Putih", "Borobudur", "Raja Ampat", "Danau Toba", "Tanah Lot", "Gunung Karang"]
+    places = ["Kawah Putih", "Borobudur", "Tanah Lot", "Gunung Tangkuban Perahu", "Danau Toba", "Raja Ampat"]
     days_list = [1, 2, 3, 4]
     budgets = ["Rp300.000", "Rp500.000", "1 juta", "500rb"]
 
     rows = []
 
-    def add(intent, text):
-        rows.append({"text": text, "intent": intent})
+    def add(intent, text, style="formal"):
+        rows.append({"text": text, "intent": intent, "style": style})
 
     for c in cities:
-        add("search_destination", f"carikan tempat wisata di {c}")
-        add("search_destination", f"tempat wisata apa saja di {c}")
-        add("search_destination", f"cari objek wisata {c}")
-        add("recommend_destination", f"rekomendasi wisata terbaik di {c}")
-        add("recommend_destination", f"kasih saran destinasi seru di {c}")
-        add("recommend_destination", f"tempat populer yang wajib dikunjungi di {c}")
-        add("change_location", f"pindah tujuan ke {c}")
-        add("change_location", f"ganti kotanya jadi {c}")
-        add("change_location", f"ubah lokasi ke {c}")
+        add("search_destination", f"carikan tempat wisata di {c}", "formal")
+        add("search_destination", f"tempat wisata apa saja di {c}", "formal")
+        add("search_destination", f"cari wisata di {c} dong", "informal")
+        add("recommend_destination", f"rekomendasi wisata terbaik di {c}", "formal")
+        add("recommend_destination", f"rekomen tempat healing di {c} dong", "informal")
+        add("recommend_destination", f"ada wisata yg adem di {c} ga", "informal")
+        add("recommend_destination", f"tempat ngadem di {c} di mana", "informal")
+        add("recommend_destination", f"wisata yg worth it buat weekend di {c}", "informal")
+        add("recommend_destination", f"yang nggak terlalu rame di {c} ada", "informal")
+        add("search_trending", f"tempat yang lagi hits di {c}", "informal")
+        add("search_trending", f"wisata yang lagi viral di tiktok sekitar {c}", "informal")
+        add("search_trending", f"hidden gem di {c} apa saja", "informal")
+        add("search_trending", f"destinasi populer yang sedang naik daun di {c}", "formal")
+        add("change_location", f"pindah tujuan ke {c}", "formal")
+        add("change_location", f"ganti kotanya jadi {c}", "informal")
         for d in days_list:
-            add("create_itinerary", f"buatkan itinerary {d} hari di {c}")
-            add("create_itinerary", f"susun jadwal liburan {d} hari ke {c}")
+            add("create_itinerary", f"buatkan itinerary {d} hari di {c}", "formal")
+            add("create_itinerary", f"buatin jadwal liburan {d} hari ke {c} dong", "informal")
         for cat in categories:
-            add("search_category", f"carikan wisata {cat} di {c}")
-            add("search_category", f"rekomendasi tempat {cat} sekitar {c}")
+            add("search_category", f"carikan wisata {cat} di {c}", "formal")
+            add("search_category", f"rekomen tempat {cat} di {c}", "informal")
 
     for i, c1 in enumerate(categories):
         c2 = categories[(i + 1) % len(categories)]
         c3 = categories[(i + 2) % len(categories)]
-        add("mix_category", f"wisata {c1} dan {c2}")
-        add("mix_category", f"gabungkan wisata {c1}, {c2}, dan {c3}")
-        add("mix_category", f"kombinasi {c1} dan {c2} di Bandung")
-    add("mix_category", "campurkan semua kategori wisata")
+        add("mix_category", f"wisata {c1} dan {c2}", "formal")
+        add("mix_category", f"gabungkan wisata {c1}, {c2}, dan {c3}", "formal")
+        add("mix_category", f"campur {c1} sm {c2} aja", "informal")
+    add("mix_category", "campurkan semua kategori wisata", "formal")
 
     for d in [1, 2, 3]:
-        add("extend_itinerary", f"tambah {d} hari lagi")
-        add("extend_itinerary", f"perpanjang itinerary jadi {d + 2} hari")
-        add("extend_itinerary", f"ubah menjadi {d + 2} hari")
-        add("shorten_itinerary", f"kurangi menjadi {d} hari")
-        add("shorten_itinerary", f"persingkat jadi {d} hari")
-        add("shorten_itinerary", f"kurangi {d} hari")
+        add("extend_itinerary", f"tambah {d} hari lagi", "formal")
+        add("extend_itinerary", f"perpanjang itinerary jadi {d + 2} hari", "formal")
+        add("extend_itinerary", f"tambahin {d} hari dong", "informal")
+        add("shorten_itinerary", f"kurangi menjadi {d} hari", "formal")
+        add("shorten_itinerary", f"persingkat jadi {d} hari aja", "informal")
 
     for cat in categories:
-        add("modify_itinerary", f"hari kedua khusus wisata {cat}")
-        add("modify_itinerary", f"ubah hari pertama jadi wisata {cat}")
-        add("modify_itinerary", f"hari ke 2 fokus {cat} saja")
-        add("add_destination", f"tambahkan wisata {cat} di hari pertama")
-        add("add_destination", f"tambahin destinasi {cat} lagi")
+        add("modify_itinerary", f"hari kedua khusus wisata {cat}", "formal")
+        add("modify_itinerary", f"ubah hari pertama jadi wisata {cat}", "formal")
+        add("add_destination", f"tambahkan wisata {cat} di hari pertama", "formal")
+        add("add_destination", f"tambahin tempat {cat} lagi", "informal")
     for n in [1, 2, 3]:
-        add("add_destination", f"tambahkan {n} tempat lagi")
-        add("add_destination", "pertahankan tempat yang sudah ada tetapi tambahkan destinasi lain")
+        add("add_destination", f"tambahkan {n} tempat lagi", "formal")
+        add("set_destination_count", f"hari 1 cukup {n} tempat saja", "formal")
+        add("set_destination_count", f"jadikan hari 1 hanya {n} gunung saja", "formal")
+        add("set_destination_count", f"cukup {n} destinasi saja", "informal")
+        add("set_destination_count", f"maksimal {n} tempat aja", "informal")
 
     for p in places:
-        add("remove_destination", f"hapus {p}")
-        add("remove_destination", f"buang {p} dari itinerary")
-        add("remove_destination", f"hilangkan {p}")
-        add("replace_destination", f"ganti {p} dengan tempat lain")
-        add("replace_destination", f"tidak cocok dengan {p}")
-        add("show_destination_detail", f"jelaskan tentang {p}")
-        add("show_destination_detail", f"informasi lengkap dan jam buka {p}")
-        add("show_destination_detail", f"berapa harga tiket masuk {p}")
-
-    add("replace_destination", "ganti destinasi terakhir dengan wisata sejarah")
-    add("replace_destination", "saya tidak cocok dengan hari ke 2")
-    add("replace_destination", "ganti rekomendasi yang lain")
-    add("replace_destination", "cari tempat lain yang belum ditampilkan")
+        add("remove_destination", f"hapus {p}", "formal")
+        add("remove_destination", f"buang {p} dari itinerary", "informal")
+        add("replace_destination", f"ganti {p} dengan tempat lain", "formal")
+        add("replace_destination", f"tidak cocok dengan {p}", "formal")
+        add("show_destination_detail", f"informasi wisata {p}", "formal")
+        add("show_destination_detail", f"ceritakan tentang {p}", "formal")
+        add("show_destination_detail", f"gmn kalau ke {p}", "informal")
+        add("ask_destination_location", f"{p} ada di mana", "formal")
+        add("ask_destination_location", f"lokasi {p} dmn ya", "informal")
+        add("ask_destination_ticket", f"berapa harga tiket masuk {p}", "formal")
+        add("ask_destination_ticket", f"tiketnya {p} brp", "informal")
+        add("ask_destination_opening_hours", f"jam buka {p} sampai kapan", "formal")
+        add("ask_destination_opening_hours", f"bukanya {p} jam brp", "informal")
+        add("ask_destination_facilities", f"apa saja fasilitas di {p}", "formal")
+        add("ask_destination_facilities", f"{p} cocok untuk keluarga ga", "informal")
+        add("ask_destination_activity", f"apa daya tarik {p}", "formal")
+        add("ask_destination_activity", f"di {p} bisa ngapain aja", "informal")
+        add("ask_destination_tips", f"tips berkunjung ke {p}", "formal")
+        add("ask_destination_tips", f"saran kalau mau ke {p}", "informal")
+        add("ask_destination_access", f"bagaimana cara menuju ke {p}", "formal")
+        add("ask_destination_access", f"akses ke {p} gmn", "informal")
 
     for b in budgets:
-        add("change_budget", f"buat ulang dengan budget {b}")
-        add("change_budget", f"ubah budget menjadi {b}")
-        add("change_budget", f"anggaran saya hanya {b}")
-        add("change_budget", f"sesuaikan dengan biaya {b}")
+        add("change_budget", f"buat ulang dengan budget {b}", "formal")
+        add("change_budget", f"ubah budget menjadi {b}", "formal")
+        add("change_budget", f"budgetnya {b} aja ya", "informal")
 
-    for g in [
-        "halo", "hai", "selamat pagi", "selamat siang", "permisi", "hallo travelmate", "pagi min",
-        "halo travelmate", "selamat sore", "selamat malam", "hei", "assalamualaikum", "halo min", "hai asisten",
+    for g, st_type in [
+        ("halo", "formal"), ("hai", "formal"), ("selamat pagi", "formal"), ("selamat siang", "formal"),
+        ("permisi", "formal"), ("halo travelmate", "formal"), ("bro", "informal"), ("halo min", "informal"),
+        ("pagi min", "informal"), ("kuy min", "informal"),
     ]:
-        add("greeting", g)
+        add("greeting", g, st_type)
 
-    for q in [
-        "apa yang bisa kamu lakukan", "fitur apa saja yang tersedia",
-        "bagaimana cara menggunakan travelmate", "terima kasih banyak",
-        "makasih atas bantuannya", "tolong bantu saya merencanakan liburan",
-        "apakah rute ini sudah optimal", "siapa kamu", "bisa bantu apa saja",
-        "terima kasih", "makasih ya", "oke makasih", "cara pakai aplikasi ini gimana", "bisa buat itinerary ya",
+    for q, st_type in [
+        ("apa yang bisa kamu lakukan", "formal"), ("fitur apa saja yang tersedia", "formal"),
+        ("bagaimana cara menggunakan travelmate", "formal"), ("terima kasih banyak", "formal"),
+        ("makasih atas bantuannya", "informal"), ("oke makasih bro", "informal"),
+        ("siapa kamu", "formal"), ("bisa bantu apa saja", "formal"),
     ]:
-        add("general_question", q)
+        add("general_question", q, st_type)
 
-    df = pd.DataFrame(rows).drop_duplicates().reset_index(drop=True)
-    df.to_csv(INTENTS_16_PATH, index=False, encoding="utf-8-sig")
+    df = pd.DataFrame(rows).drop_duplicates(subset=["text", "intent"]).reset_index(drop=True)
+    df["normalized_text"] = df["text"].apply(lambda t: normalize_slang(t)["normalized_text"])
+    df.to_csv(INTENTS_25_PATH, index=False, encoding="utf-8-sig")
     return df
 
 
@@ -164,7 +180,7 @@ class IntentDataset(Dataset):
 
 def plot_cm(y_true, y_pred, labels, title, out_path, cmap="Blues"):
     cm = confusion_matrix(y_true, y_pred, labels=labels)
-    plt.figure(figsize=(12, 9))
+    plt.figure(figsize=(14, 11))
     sns.heatmap(cm, annot=True, fmt="d", xticklabels=labels, yticklabels=labels, cmap=cmap)
     plt.xlabel("Prediksi")
     plt.ylabel("Aktual")
@@ -177,15 +193,18 @@ def plot_cm(y_true, y_pred, labels, title, out_path, cmap="Blues"):
 
 
 def main():
-    df = build_16_intent_dataset()
-    print(f"Dataset 16-intent dibuat: {len(df)} baris, {df['intent'].nunique()} intent")
+    df = build_25_intent_dataset()
+    print(f"Dataset 25-intent dibuat: {len(df)} baris, {df['intent'].nunique()} intent")
+    print("Distribusi gaya bahasa:\n", df["style"].value_counts())
 
-    X = df["text"].astype(str)
-    y = df["intent"].astype(str)
-    labels = sorted(y.unique())
-    X_train, X_test, y_train, y_test = train_test_split(
-        X, y, test_size=0.2, random_state=INDOBERT_CONFIG["seed"], stratify=y
+    train_df, test_df = train_test_split(
+        df, test_size=0.2, random_state=INDOBERT_CONFIG["seed"], stratify=df["intent"]
     )
+    X_train = train_df["normalized_text"].astype(str)
+    y_train = train_df["intent"].astype(str)
+    X_test = test_df["normalized_text"].astype(str)
+    y_test = test_df["intent"].astype(str)
+    labels = sorted(df["intent"].unique())
 
     # 1. Baseline: TF-IDF + Logistic Regression
     tfidf_pipe = Pipeline([
@@ -199,8 +218,8 @@ def main():
     joblib.dump(tfidf_pipe, TFIDF_MODEL_PATH)
     plot_cm(
         y_test, y_pred_tfidf, labels,
-        "Confusion Matrix — TF-IDF + Logistic Regression (16 Intent)",
-        os.path.join(PLOTS_DIR, "confusion_matrix_tfidf_16.png"),
+        "Confusion Matrix — TF-IDF + Logistic Regression (25 Intent)",
+        os.path.join(PLOTS_DIR, "confusion_matrix_tfidf_25.png"),
         cmap="Blues",
     )
     print(f"\n[Baseline TF-IDF] Accuracy={acc_tf:.4f}, Precision={p_tf:.4f}, Recall={r_tf:.4f}, Macro-F1={f1_tf:.4f}")
@@ -263,16 +282,25 @@ def main():
     trainer.train()
 
     pred_out = trainer.predict(test_ds)
-    y_pred_ib = [id2label[int(i)] for i in np.argmax(pred_out.predictions, axis=-1)]
+    y_pred_ib = np.array([id2label[int(i)] for i in np.argmax(pred_out.predictions, axis=-1)])
     p_ib, r_ib, f1_ib, _ = precision_recall_fscore_support(y_test, y_pred_ib, average="macro", zero_division=0)
     acc_ib = accuracy_score(y_test, y_pred_ib)
 
+    # Separate evaluation on Formal vs Informal/Slang subsets
+    formal_mask = (test_df["style"] == "formal").values
+    informal_mask = (test_df["style"] == "informal").values
+    acc_ib_formal = accuracy_score(y_test.values[formal_mask], y_pred_ib[formal_mask]) if formal_mask.any() else 0.0
+    acc_ib_informal = accuracy_score(y_test.values[informal_mask], y_pred_ib[informal_mask]) if informal_mask.any() else 0.0
+    acc_tf_formal = accuracy_score(y_test.values[formal_mask], np.array(y_pred_tfidf)[formal_mask]) if formal_mask.any() else 0.0
+    acc_tf_informal = accuracy_score(y_test.values[informal_mask], np.array(y_pred_tfidf)[informal_mask]) if informal_mask.any() else 0.0
+
     print(f"\n[IndoBERT-lite-base-p2] Accuracy={acc_ib:.4f}, Precision={p_ib:.4f}, Recall={r_ib:.4f}, Macro-F1={f1_ib:.4f}")
+    print(f"  -> Formal Accuracy: {acc_ib_formal:.4f} | Informal/Slang Accuracy: {acc_ib_informal:.4f}")
     print(classification_report(y_test, y_pred_ib, zero_division=0))
 
     plot_cm(
         y_test, y_pred_ib, labels,
-        "Confusion Matrix — indobenchmark/indobert-lite-base-p2 (16 Intent)",
+        "Confusion Matrix — indobenchmark/indobert-lite-base-p2 (25 Intent)",
         os.path.join(PLOTS_DIR, "confusion_matrix_indobert_lite.png"),
         cmap="Greens",
     )
@@ -284,8 +312,22 @@ def main():
         "dataset_rows": len(df),
         "num_intents": len(labels),
         "test_size": len(y_test),
-        "tfidf_baseline": {"accuracy": round(acc_tf, 4), "precision": round(p_tf, 4), "recall": round(r_tf, 4), "macro_f1": round(f1_tf, 4)},
-        "indobert_lite_base_p2": {"accuracy": round(acc_ib, 4), "precision": round(p_ib, 4), "recall": round(r_ib, 4), "macro_f1": round(f1_ib, 4)},
+        "tfidf_baseline": {
+            "accuracy": round(acc_tf, 4),
+            "precision": round(p_tf, 4),
+            "recall": round(r_tf, 4),
+            "macro_f1": round(f1_tf, 4),
+            "formal_accuracy": round(acc_tf_formal, 4),
+            "informal_slang_accuracy": round(acc_tf_informal, 4),
+        },
+        "indobert_lite_base_p2": {
+            "accuracy": round(acc_ib, 4),
+            "precision": round(p_ib, 4),
+            "recall": round(r_ib, 4),
+            "macro_f1": round(f1_ib, 4),
+            "formal_accuracy": round(acc_ib_formal, 4),
+            "informal_slang_accuracy": round(acc_ib_informal, 4),
+        },
         "hyperparameters": cfg,
     }
     report_path = os.path.join(OUTPUT_DIR, "model_comparison_report.json")
