@@ -157,7 +157,78 @@ def run_tests():
     err_reply, _, err_intent, _, _ = empty_agent.handle_message("Halo", new_chat(), backend=backend)
     assert err_intent == "error" and "kosong" in err_reply.lower()
 
-    print(f"ALL 22 AUTOMATED SCENARIO TESTS PASSED! (Backend: {backend})")
+    # === 10 MANDATORY DESTINATION COUNT & CATEGORY MODIFICATION TESTS ===
+    # C1. Hari 1 dari 3 destinasi menjadi 1 (Hari 2 tetap 3)
+    sc = new_chat()
+    _, out_df, _, _, sc = ask(sc, "Buat itinerary 2 hari di Bandung wisata pegunungan")
+    assert len(sc["itinerary"][1]) == 3 and len(sc["itinerary"][2]) == 3
+    h2_keep = [x["destination"] for x in sc["itinerary"][2]]
+    reply, out_df, intent, _, sc = ask(sc, "Hari 1 cukup 1 tempat.")
+    assert intent == "modify_itinerary"
+    assert len(sc["itinerary"][1]) == 1, f"C1: expected 1, got {len(sc['itinerary'][1])}"
+    assert [x["destination"] for x in sc["itinerary"][2]] == h2_keep, "C1: Hari 2 tidak boleh berubah!"
+
+    # C2. Hari 2 dari 3 destinasi menjadi 1 (Hari 1 tetap 1)
+    reply, out_df, intent, _, sc = ask(sc, "Hari 2 cukup 1 tempat.")
+    assert len(sc["itinerary"][2]) == 1 and len(sc["itinerary"][1]) == 1
+
+    # C3. Exact bug report: Hari 1 dan Hari 2 masing-masing menjadi 1 gunung
+    sc3 = new_chat()
+    _, out_df, _, _, sc3 = ask(sc3, "Buat itinerary 2 hari di Bandung wisata gunung")
+    assert len(sc3["itinerary"][1]) == 3 and len(sc3["itinerary"][2]) == 3
+    reply, out_df, intent, _, sc3 = ask(sc3, "Jadikan hari 1 hanya 1 gunung dan hari ke 2 hanya 1 gunung saja.")
+    assert intent == "modify_itinerary"
+    assert len(sc3["itinerary"][1]) == 1 and len(out_df[out_df["hari"] == "Hari 1"]) == 1
+    assert len(sc3["itinerary"][2]) == 1 and len(out_df[out_df["hari"] == "Hari 2"]) == 1
+    assert "1 destinasi" in reply
+
+    # C4. Hari 1 menjadi 2 dan Hari 2 menjadi 3 ("Hari 1 dua tempat, hari 2 tiga tempat.")
+    reply, out_df, intent, _, sc3 = ask(sc3, "Hari 1 dua tempat, hari 2 tiga tempat.")
+    assert len(sc3["itinerary"][1]) == 2 and len(sc3["itinerary"][2]) == 3
+
+    # C5. Semua hari dibatasi menjadi 1 destinasi ("Setiap hari cukup 1 destinasi.")
+    reply, out_df, intent, _, sc3 = ask(sc3, "Setiap hari cukup 1 destinasi.")
+    assert len(sc3["itinerary"][1]) == 1 and len(sc3["itinerary"][2]) == 1
+
+    # C6. Mengubah jumlah tanpa mengubah kategori ("Hari 1 hanya 2 tempat")
+    sc6 = new_chat()
+    _, _, _, _, sc6 = ask(sc6, "Buat itinerary 2 hari di Bandung wisata gunung")
+    reply, out_df, _, _, sc6 = ask(sc6, "Hari 1 hanya 2 tempat")
+    assert len(sc6["itinerary"][1]) == 2
+    assert sc6["categories"] == ["pegunungan"]
+
+    # C7. Mengubah kategori tanpa mengubah jumlah ("Hari 1 khusus sejarah")
+    sc7 = new_chat()
+    _, _, _, _, sc7 = ask(sc7, "Buat itinerary 2 hari di Bandung wisata gunung")
+    _, _, _, _, sc7 = ask(sc7, "Hari 1 cukup 2 tempat")
+    assert len(sc7["itinerary"][1]) == 2
+    reply, out_df, _, _, sc7 = ask(sc7, "Hari 1 khusus sejarah")
+    assert len(sc7["itinerary"][1]) == 2, "C7: jumlah Hari 1 harus tetap 2 saat hanya kategori diubah!"
+
+    # C8. Mengubah kategori sekaligus jumlah ("Hari pertama 2 gunung dan hari kedua 1 sejarah.")
+    sc8 = new_chat()
+    _, _, _, _, sc8 = ask(sc8, "Buat itinerary 2 hari di Bandung")
+    reply, out_df, _, _, sc8 = ask(sc8, "Hari pertama 2 gunung dan hari kedua 1 sejarah.")
+    assert len(sc8["itinerary"][1]) == 2 and len(sc8["itinerary"][2]) == 1
+
+    # C9. Mempertahankan hari yang tidak disebutkan (3 hari, ubah Hari 2 saja -> Hari 1 & 3 utuh)
+    sc9 = new_chat()
+    _, _, _, _, sc9 = ask(sc9, "Buat itinerary 3 hari di Bandung")
+    h1_orig = [x["destination"] for x in sc9["itinerary"][1]]
+    h3_orig = [x["destination"] for x in sc9["itinerary"][3]]
+    reply, out_df, _, _, sc9 = ask(sc9, "Hari 2 cukup 1 tempat.")
+    assert len(sc9["itinerary"][2]) == 1
+    assert [x["destination"] for x in sc9["itinerary"][1]] == h1_orig
+    assert [x["destination"] for x in sc9["itinerary"][3]] == h3_orig
+
+    # C10. Dataset tidak memiliki cukup destinasi (minta 50 tempat di Palembang yang hanya punya ~32)
+    sc10 = new_chat()
+    _, _, _, _, sc10 = ask(sc10, "Buat itinerary 1 hari di Palembang")
+    reply, out_df, _, _, sc10 = ask(sc10, "Hari 1 50 tempat")
+    assert len(sc10["itinerary"][1]) < 50
+    assert "keterbatasan data" in reply.lower() or "hanya tersedia" in reply.lower()
+
+    print(f"ALL 32 AUTOMATED SCENARIO TESTS PASSED! (Backend: {backend})")
 
 
 if __name__ == "__main__":

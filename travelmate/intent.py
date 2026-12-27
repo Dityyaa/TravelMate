@@ -85,6 +85,10 @@ def resolve_intent(
     has_itin = bool(state.get("itinerary"))
     cur_days = state.get("duration_days") or (len(state["itinerary"]) if has_itin else 0)
 
+    # 0. Day-specific or all-days count/category modification (highest priority when itinerary is active)
+    if has_itin and slots.get("day_rules"):
+        return "modify_itinerary", max(ml_conf, 0.94)
+
     # 1. Explicit budget change (check before generic 'ubah' -> replace_destination)
     if slots.get("budget") is not None and (
         has_itin or any(w in q for w in ["budget", "anggaran", "biaya", "uang", "buat ulang"])

@@ -2,6 +2,7 @@ import difflib
 from typing import Dict, List, Optional, Tuple
 import pandas as pd
 
+from .config import CATEGORY_SYNONYMS
 from .recommender import search_destinations, MISSING_INFO_TEXT
 
 ItineraryDict = Dict[int, List[Dict]]
@@ -86,6 +87,76 @@ def shorten_itinerary(itinerary: ItineraryDict, new_days: int) -> ItineraryDict:
     return {d: list(items) for d, items in sorted(itinerary.items()) if d <= new_days}
 
 
+def _item_matches_categories(item: Dict, categories: Optional[List[str]]) -> bool:
+    if not categories:
+        return True
+    cat_val = str(item.get("category") or "").lower()
+    desc_val = str(item.get("description") or "").lower()
+    dest_val = str(item.get("destination") or "").lower()
+    for cat in categories:
+        terms = CATEGORY_SYNONYMS.get(cat.lower(), [cat.lower()])
+        if any(t in cat_val or t in desc_val or t in dest_val for t in terms):
+            return True
+    return False
+
+
+def set_destination_count(
+    df: pd.DataFrame,
+    itinerary: ItineraryDict,
+    day_number: int,
+    count: int,
+    location: Optional[str] = None,
+    categories: Optional[List[str]] = None,
+    budget: Optional[int] = None,
+    exclude: Optional[List[str]] = None,
+) -> Tuple[ItineraryDict, Dict]:
+    """
+    Set exact destination count for `day_number` in active itinerary.
+    - Preserves matching existing destinations on that day.
+    - Trims excess if current > count.
+    - Fetches additional non-duplicate destinations if current < count.
+    - Leaves all other days completely untouched.
+    - Never fabricates destinations if dataset has fewer than requested.
+    """
+    target_count = max(1, int(count))
+    updated = {d: list(items) for d, items in itinerary.items()}
+    if day_number not in updated:
+        return updated, {"day": day_number, "requested": target_count, "actual": 0, "shortfall": target_count}
+
+    current_items = updated[day_number]
+    matching = [item for item in current_items if _item_matches_categories(item, categories)]
+
+    if len(matching) >= target_count:
+        updated[day_number] = matching[:target_count]
+    else:
+        needed = target_count - len(matching)
+        all_itinerary_names = [
+            item["destination"]
+            for d, items in updated.items()
+            for item in (matching if d == day_number else items)
+        ]
+        all_exclude = list(set(exclude or []) | set(all_itinerary_names))
+        extra_df = search_destinations(
+            df,
+            location=location,
+            categories=categories,
+            budget=budget,
+            exclude=all_exclude,
+            limit=needed,
+        )
+        extra_records = _rows_to_records(extra_df)
+        updated[day_number] = matching + extra_records[:needed]
+
+    actual_count = len(updated[day_number])
+    info = {
+        "day": day_number,
+        "requested": target_count,
+        "actual": actual_count,
+        "shortfall": max(0, target_count - actual_count),
+    }
+    return dict(sorted(updated.items())), info
+
+
 def set_day_category(
     df: pd.DataFrame,
     itinerary: ItineraryDict,
@@ -94,9 +165,11 @@ def set_day_category(
     location: Optional[str],
     budget: Optional[int] = None,
     exclude: Optional[List[str]] = None,
-    per_day: int = 3,
+    per_day: Optional[int] = None,
 ) -> ItineraryDict:
     updated = {d: list(items) for d, items in itinerary.items()}
+    existing_count = len(updated.get(day_number, []))
+    target_limit = per_day if per_day is not None else (existing_count if existing_count > 0 else 3)
     other_names = [
         item["destination"]
         for d, items in updated.items()
@@ -106,7 +179,7 @@ def set_day_category(
     old_day_names = [item["destination"] for item in updated.get(day_number, [])]
     all_exclude = list(set(exclude or []) | set(other_names) | set(old_day_names))
     candidates = search_destinations(
-        df, location=location, categories=categories, budget=budget, exclude=all_exclude, limit=per_day
+        df, location=location, categories=categories, budget=budget, exclude=all_exclude, limit=target_limit
     )
     records = _rows_to_records(candidates)
     if not records:

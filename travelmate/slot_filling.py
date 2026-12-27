@@ -248,11 +248,86 @@ def extract_destination_targets(text: str, known_destinations: Optional[List[str
     return res
 
 
+def _parse_day_token(tok: str) -> Optional[int]:
+    tok = tok.strip().lower()
+    if tok.isdigit():
+        return int(tok)
+    return ORDINAL_DAY_MAP.get(tok)
+
+
+def _extract_count_in_clause(clause: str) -> Optional[int]:
+    cleaned = re.sub(
+        r"\bhari\s*(?:ke[-\s]*)?(?:\d+|pertama|kesatu|kedua|ketiga|keempat|kelima|keenam|ketujuh|satu|dua|tiga|empat|lima|enam|tujuh)\b",
+        "",
+        clause,
+    )
+    cleaned = re.sub(r"\b(?:setiap|tiap|semua)\s*hari\b", "", cleaned)
+    num_pat = r"(\d+|satu|dua|tiga|empat|lima|enam|tujuh)"
+    m = re.search(rf"\b{num_pat}\b", cleaned)
+    if m:
+        raw = m.group(1)
+        return int(raw) if raw.isdigit() else WORD_NUM_MAP.get(raw)
+    return None
+
+
+def extract_day_rules(text: str) -> List[Dict[str, Any]]:
+    """
+    Parse per-day or all-days modification rules such as:
+    - "Jadikan hari 1 hanya 1 gunung dan hari ke 2 hanya 1 gunung saja."
+    - "Hari pertama 2 gunung dan hari kedua 1 gunung."
+    - "Setiap hari cukup 1 destinasi."
+    - "Hari 1 khusus gunung"
+    - "Hari 1 campuran gunung dan kuliner"
+    """
+    q = normalize_text(text)
+
+    if re.search(r"\b(?:setiap|tiap|semua)\s+hari\b", q):
+        cnt = _extract_count_in_clause(q)
+        cats = extract_categories(q)
+        if cnt is not None or cats:
+            return [{
+                "apply_all_days": True,
+                "day_number": None,
+                "destination_count": cnt,
+                "categories": cats,
+                "operation": "set_destination_count" if cnt is not None else "set_day_category",
+            }]
+
+    day_marker = re.compile(
+        r"\b(?:hari\s*(?:ke[-\s]*)?(\d+|pertama|kesatu|kedua|ketiga|keempat|kelima|keenam|ketujuh|satu|dua|tiga|empat|lima|enam|tujuh))\b"
+    )
+    matches = list(day_marker.finditer(q))
+    if not matches:
+        return []
+
+    rules: List[Dict[str, Any]] = []
+    for idx, m in enumerate(matches):
+        day_num = _parse_day_token(m.group(1))
+        if day_num is None:
+            continue
+        start = m.start()
+        end = matches[idx + 1].start() if idx + 1 < len(matches) else len(q)
+        clause = q[start:end].strip()
+
+        cnt = _extract_count_in_clause(clause)
+        cats = extract_categories(clause)
+        if cnt is not None or cats:
+            rules.append({
+                "apply_all_days": False,
+                "day_number": day_num,
+                "destination_count": cnt,
+                "categories": cats,
+                "operation": "set_destination_count" if cnt is not None else "set_day_category",
+            })
+    return rules
+
+
 def extract_slots(text: str, current_state: Optional[Dict[str, Any]] = None, known_destinations: Optional[List[str]] = None) -> Dict[str, Any]:
     """Extract all structured slots from user message without overwriting unrelated context."""
     cur_dur = (current_state or {}).get("duration_days")
     dur_info = extract_duration_days(text, current_duration=cur_dur)
     dest_info = extract_destination_targets(text, known_destinations=known_destinations)
+    day_rules = extract_day_rules(text)
 
     return {
         "location": extract_location(text),
@@ -267,4 +342,5 @@ def extract_slots(text: str, current_state: Optional[Dict[str, Any]] = None, kno
         "destination_to_replace": dest_info["destination_to_replace"],
         "add_count": dest_info["add_count"],
         "day_number": extract_day_number(text),
+        "day_rules": day_rules,
     }

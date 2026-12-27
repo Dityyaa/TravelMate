@@ -9,6 +9,7 @@ from .itinerary_manager import (
     extend_itinerary,
     shorten_itinerary,
     set_day_category,
+    set_destination_count,
     add_to_itinerary,
     remove_from_itinerary,
     replace_in_itinerary,
@@ -150,20 +151,76 @@ class TravelMateAgent:
             out_df = itinerary_to_dataframe(new_itin)
             return f"{action_msg}\n\n{format_itinerary(new_itin)}", out_df, intent, conf, state
 
-        # 4. Modify specific day in itinerary (e.g., "hari kedua khusus wisata alam")
+        # 4. Modify specific day(s) in itinerary (count, category, or both)
         if intent == "modify_itinerary":
             if not itin:
                 return "Belum ada itinerary aktif. Buat dulu misalnya *'buat itinerary 2 hari di Bandung'*.", pd.DataFrame(), intent, conf, state
-            day_num = slots.get("day_number") or 1
-            day_cats = slots.get("categories") or cats
-            new_itin = set_day_category(self.df, itin, day_num, day_cats, loc, budget, excl)
+
+            day_rules = slots.get("day_rules") or []
+            new_itin = {d: list(items) for d, items in itin.items()}
+            change_notes = []
+            shortfalls = []
+
+            if day_rules:
+                expanded_rules = []
+                for rule in day_rules:
+                    if rule.get("apply_all_days"):
+                        for d in sorted(new_itin.keys()):
+                            r_copy = dict(rule)
+                            r_copy["day_number"] = d
+                            expanded_rules.append(r_copy)
+                    else:
+                        expanded_rules.append(rule)
+
+                for rule in expanded_rules:
+                    d_num = rule.get("day_number")
+                    if d_num not in new_itin:
+                        continue
+                    rule_cats = rule.get("categories") or cats
+                    op = rule.get("operation")
+                    req_count = rule.get("destination_count")
+
+                    if op == "set_destination_count" and req_count is not None:
+                        new_itin, info = set_destination_count(
+                            self.df,
+                            new_itin,
+                            day_number=d_num,
+                            count=req_count,
+                            location=loc,
+                            categories=rule_cats,
+                            budget=budget,
+                            exclude=excl,
+                        )
+                        actual = len(new_itin.get(d_num, []))
+                        cat_label = f" kategori **{', '.join(rule_cats)}**" if rule_cats else ""
+                        change_notes.append(f"Hari {d_num} diatur menjadi **{actual} destinasi**{cat_label}")
+                        if info["shortfall"] > 0:
+                            shortfalls.append(
+                                f"Hari {d_num} hanya tersedia **{actual}** dari **{req_count}** destinasi yang diminta di dataset"
+                            )
+                    else:
+                        new_itin = set_day_category(self.df, new_itin, d_num, rule_cats, loc, budget, excl)
+                        cat_str = ", ".join(rule_cats) if rule_cats else "campuran"
+                        change_notes.append(f"Hari {d_num} difokuskan ke kategori **{cat_str}** ({len(new_itin.get(d_num, []))} destinasi)")
+            else:
+                day_num = slots.get("day_number") or 1
+                day_cats = slots.get("categories") or cats
+                new_itin = set_day_category(self.df, new_itin, day_num, day_cats, loc, budget, excl)
+                cat_str = ", ".join(day_cats) if day_cats else "campuran"
+                change_notes.append(f"Hari {day_num} difokuskan ke kategori **{cat_str}**")
+
             state["itinerary"] = new_itin
             state["selected_destinations"] = [x["destination"] for items in new_itin.values() for x in items]
+            state["last_shown"] = list(state["selected_destinations"])
             state["last_mode"] = "itinerary"
             out_df = itinerary_to_dataframe(new_itin)
-            cat_str = ", ".join(day_cats) if day_cats else "campuran"
+
+            summary = f"Itinerary **{loc}** diperbarui: " + "; ".join(change_notes) + "."
+            if shortfalls:
+                summary += "\n\n⚠️ **Catatan keterbatasan data:** " + "; ".join(shortfalls) + "."
+
             return (
-                f"**Hari {day_num}** di **{loc}** diperbarui khusus kategori **{cat_str}** (hari lain tetap dipertahankan):\n\n{format_itinerary(new_itin)}",
+                f"{summary}\n\n{format_itinerary(new_itin)}",
                 out_df,
                 intent,
                 conf,
