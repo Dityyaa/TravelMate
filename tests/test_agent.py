@@ -228,7 +228,54 @@ def run_tests():
     assert len(sc10["itinerary"][1]) < 50
     assert "keterbatasan data" in reply.lower() or "hanya tersedia" in reply.lower()
 
-    print(f"ALL 32 AUTOMATED SCENARIO TESTS PASSED! (Backend: {backend})")
+    # === 8 QUANTITY & SEARCH LIMIT VALIDATION TESTS ===
+    # Q1. Satu gunung saja ("Saya ingin hanya 1 gunung saja" / "Rekomendasikan 1 gunung di Bandung.")
+    sq1 = new_chat()
+    reply, out_df, _, _, sq1 = ask(sq1, "Rekomendasikan 1 gunung di Bandung.")
+    assert len(out_df) == 1, f"Q1 expected 1, got {len(out_df)}"
+    assert sq1["location"] == "Bandung" and sq1["categories"] == ["pegunungan"]
+
+    sq1b = new_chat()
+    _, _, _, _, sq1b = ask(sq1b, "Bandung")
+    reply, out_df, _, _, sq1b = ask(sq1b, "Saya ingin hanya 1 gunung saja.")
+    assert len(out_df) == 1, f"Q1b expected 1, got {len(out_df)}"
+
+    # Q2. Dua gunung saja ("Cukup dua destinasi gunung saja di Bandung")
+    sq2 = new_chat()
+    reply, out_df, _, _, sq2 = ask(sq2, "Cukup dua destinasi gunung saja di Bandung")
+    assert len(out_df) == 2, f"Q2 expected 2, got {len(out_df)}"
+
+    # Q3. Maksimal tiga destinasi ("Maksimal 3 gunung di Bandung")
+    sq3 = new_chat()
+    reply, out_df, _, _, sq3 = ask(sq3, "Maksimal 3 gunung di Bandung")
+    assert 1 <= len(out_df) <= 3, f"Q3 expected <= 3, got {len(out_df)}"
+
+    # Q4. Minimal dua destinasi ("Minimal 2 gunung di Bandung")
+    sq4 = new_chat()
+    reply, out_df, _, _, sq4 = ask(sq4, "Minimal 2 gunung di Bandung")
+    assert len(out_df) >= 2, f"Q4 expected >= 2, got {len(out_df)}"
+
+    # Q5. Tambah satu destinasi pada hasil rekomendasi sebelumnya ("Tambahkan satu lagi.")
+    reply, out_df_added, intent, _, sq1 = ask(sq1, "Tambahkan satu lagi.")
+    assert intent == "add_destination"
+    assert len(out_df_added) == 2, f"Q5 expected 2 after adding 1 to 1, got {len(out_df_added)}"
+    assert out_df_added["destination"].nunique() == 2
+
+    # Q6. Kurangi menjadi satu destinasi ("Ganti menjadi satu saja.")
+    reply, out_df_reduced, _, _, sq1 = ask(sq1, "Ganti menjadi satu saja.")
+    assert len(out_df_reduced) == 1, f"Q6 expected 1 after reducing from 2, got {len(out_df_reduced)}"
+
+    # Q7. Satu destinasi pada setiap hari itinerary ("Hari 1 hanya 1 gunung" / "Setiap hari cukup 1 destinasi")
+    sq7 = new_chat()
+    _, _, _, _, sq7 = ask(sq7, "Buat itinerary 2 hari di Bandung wisata gunung")
+    reply, out_df, _, _, sq7 = ask(sq7, "Setiap hari cukup 1 destinasi.")
+    assert len(sq7["itinerary"][1]) == 1 and len(sq7["itinerary"][2]) == 1
+
+    # Q8. Jumlah destinasi berbeda untuk setiap hari ("Hari 1 satu tempat, hari 2 dua tempat.")
+    reply, out_df, _, _, sq7 = ask(sq7, "Hari 1 satu tempat, hari 2 dua tempat.")
+    assert len(sq7["itinerary"][1]) == 1 and len(sq7["itinerary"][2]) == 2
+
+    print(f"ALL 40 AUTOMATED SCENARIO TESTS PASSED! (Backend: {backend})")
 
 
 if __name__ == "__main__":

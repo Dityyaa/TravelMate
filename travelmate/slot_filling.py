@@ -322,12 +322,57 @@ def extract_day_rules(text: str) -> List[Dict[str, Any]]:
     return rules
 
 
+def extract_quantity(text: str) -> Dict[str, Any]:
+    """
+    Extract destination quantity & mode from user text without confusing
+    duration ('2 hari'), day number ('hari ke 2'), budget ('500rb'), or people ('4 orang').
+    """
+    q = normalize_text(text)
+    # Strip non-quantity numeric expressions first
+    cleaned = re.sub(
+        r"\bhari\s*(?:ke[-\s]*)?(?:\d+|pertama|kesatu|kedua|ketiga|keempat|kelima|keenam|ketujuh|satu|dua|tiga|empat|lima|enam|tujuh)\b",
+        "",
+        q,
+    )
+    cleaned = re.sub(r"\b(?:\d+|satu|dua|tiga|empat|lima|enam|tujuh)\s*hari\b", "", cleaned)
+    cleaned = re.sub(r"\b\d+\s*(?:orang|org|pax|peserta|dewasa)\b", "", cleaned)
+    cleaned = re.sub(r"(?:rp\.?\s*[\d.,]+|\d+(?:[.,]\d+)?\s*(?:ribu|rb|k|juta|jt)\b)", "", cleaned)
+
+    num_pat = r"(\d+|satu|dua|tiga|empat|lima|enam|tujuh)"
+
+    def _to_int(tok: str) -> Optional[int]:
+        return int(tok) if tok.isdigit() else WORD_NUM_MAP.get(tok)
+
+    # 1. "tambahkan 2 tempat lagi", "tambah satu lagi", "tambah 2 gunung"
+    m_add = re.search(rf"\b(?:tambah(?:kan|in)?|masukkan)\s+{num_pat}\b", cleaned)
+    if m_add:
+        return {"requested_count": _to_int(m_add.group(1)), "quantity_mode": "add", "is_exact_count": False}
+
+    # 2. "maksimal 2 tempat", "paling banyak 3 tempat", "max 3"
+    m_max = re.search(rf"\b(?:maksimal|maks|max|paling banyak|hingga|sampai)\s+{num_pat}\b", cleaned)
+    if m_max:
+        return {"requested_count": _to_int(m_max.group(1)), "quantity_mode": "max", "is_exact_count": False}
+
+    # 3. "minimal 2 gunung", "paling sedikit 2", "min 2"
+    m_min = re.search(rf"\b(?:minimal|min|paling sedikit|setidaknya|sedikitnya)\s+{num_pat}\b", cleaned)
+    if m_min:
+        return {"requested_count": _to_int(m_min.group(1)), "quantity_mode": "min", "is_exact_count": False}
+
+    # 4. Exact count: "hanya 1 gunung", "cukup satu", "1 gunung saja", "rekomendasikan 1 gunung", "menjadi satu saja"
+    m_exact = re.search(rf"\b{num_pat}\b", cleaned)
+    if m_exact:
+        return {"requested_count": _to_int(m_exact.group(1)), "quantity_mode": "exact", "is_exact_count": True}
+
+    return {"requested_count": None, "quantity_mode": None, "is_exact_count": False}
+
+
 def extract_slots(text: str, current_state: Optional[Dict[str, Any]] = None, known_destinations: Optional[List[str]] = None) -> Dict[str, Any]:
     """Extract all structured slots from user message without overwriting unrelated context."""
     cur_dur = (current_state or {}).get("duration_days")
     dur_info = extract_duration_days(text, current_duration=cur_dur)
     dest_info = extract_destination_targets(text, known_destinations=known_destinations)
     day_rules = extract_day_rules(text)
+    qty_info = extract_quantity(text)
 
     return {
         "location": extract_location(text),
@@ -343,4 +388,7 @@ def extract_slots(text: str, current_state: Optional[Dict[str, Any]] = None, kno
         "add_count": dest_info["add_count"],
         "day_number": extract_day_number(text),
         "day_rules": day_rules,
+        "requested_count": qty_info["requested_count"],
+        "quantity_mode": qty_info["quantity_mode"],
+        "is_exact_count": qty_info["is_exact_count"],
     }

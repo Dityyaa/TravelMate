@@ -30,6 +30,7 @@ def create_initial_state() -> Dict[str, Any]:
         "excluded_destinations": [],
         "itinerary": {},
         "last_shown": [],
+        "last_shown_df": [],
         "last_intent": None,
         "last_mode": None,
     }
@@ -227,10 +228,38 @@ class TravelMateAgent:
                 state,
             )
 
-        # 5. Add destination(s) to existing itinerary
+        # 5. Add destination(s) to existing itinerary OR to previous search recommendations
         if intent == "add_destination":
             if not itin:
-                return "Belum ada itinerary aktif. Buat dulu misalnya *'buat itinerary 2 hari di Bandung'*.", pd.DataFrame(), intent, conf, state
+                last_records = state.get("last_shown_df") or []
+                if last_records and (loc or cats):
+                    add_n = slots.get("requested_count") or slots.get("add_count") or 1
+                    add_cats = slots.get("categories") or cats
+                    excl_all = list(set(excl) | {r["destination"] for r in last_records})
+                    extra_df = search_destinations(
+                        self.df, location=loc, categories=add_cats, budget=budget, exclude=excl_all, limit=add_n
+                    )
+                    if extra_df.empty:
+                        return (
+                            f"Tidak ada destinasi tambahan yang cocok di **{loc or ''}** untuk kriteria tersebut.",
+                            pd.DataFrame(last_records),
+                            intent,
+                            conf,
+                            state,
+                        )
+                    combined_df = pd.concat([pd.DataFrame(last_records), extra_df], ignore_index=True).drop_duplicates(subset=["destination"])
+                    state["last_shown"] = combined_df["destination"].tolist()
+                    state["last_shown_df"] = combined_df.to_dict(orient="records")
+                    state["last_mode"] = "city_category" if add_cats else "city_only"
+                    added_names = extra_df["destination"].tolist()
+                    return (
+                        f"Menambahkan **{len(added_names)}** destinasi lagi ({', '.join(added_names)}). Total sekarang **{len(combined_df)}** tempat:",
+                        combined_df,
+                        intent,
+                        conf,
+                        state,
+                    )
+                return "Belum ada itinerary atau daftar rekomendasi aktif. Sebutkan dulu kota dan tujuannya ya.", pd.DataFrame(), intent, conf, state
             count = slots.get("add_count") or 1
             add_cats = slots.get("categories") or cats
             new_itin, added = add_to_itinerary(
@@ -304,6 +333,7 @@ class TravelMateAgent:
                 state["excluded_destinations"] = []
                 return f"Semua destinasi yang cocok di **{loc}** sudah pernah ditampilkan. Mau coba kategori lain?", pd.DataFrame(), intent, conf, state
             state["last_shown"] = res["destination"].tolist()
+            state["last_shown_df"] = res.to_dict(orient="records")
             state["last_mode"] = "city_category" if cats else "city_only"
             return f"Oke, ini pilihan destinasi lain di **{loc}** ({len(res)} tempat):", res, intent, conf, state
 
@@ -346,21 +376,82 @@ class TravelMateAgent:
                 header += f" dengan budget **Rp{budget:,}**".replace(",", ".")
             return f"{header}:\n\n{format_itinerary(new_itin)}", out_df, intent, conf, state
 
-        # 10. Search / Recommend / Mix Category
+        # 10. Search / Recommend / Mix Category (with strict requested_count enforcement)
         if intent in ("search_destination", "search_category", "mix_category", "recommend_destination", "change_location", "change_budget"):
             if not loc and not cats:
+                # If user only changed quantity on previous results ("Ganti menjadi satu saja")
+                prev_records = state.get("last_shown_df") or []
+                req_cnt = slots.get("requested_count")
+                if prev_records and req_cnt is not None:
+                    trimmed_df = pd.DataFrame(prev_records[:req_cnt])
+                    state["last_shown"] = trimmed_df["destination"].tolist()
+                    state["last_shown_df"] = trimmed_df.to_dict(orient="records")
+                    return (
+                        f"Oke, rekomendasi disesuaikan menjadi **{len(trimmed_df)}** destinasi:",
+                        trimmed_df,
+                        intent,
+                        conf,
+                        state,
+                    )
                 return "Mau cari wisata di kota mana nih?", pd.DataFrame(), intent, conf, state
-            res = search_destinations(self.df, location=loc, categories=cats, budget=budget, exclude=excl, limit=12)
+
+            req_cnt = slots.get("requested_count")
+            qty_mode = slots.get("quantity_mode")
+            if qty_mode in ("exact", "max") and req_cnt is not None:
+                limit = max(1, int(req_cnt))
+            elif qty_mode == "min" and req_cnt is not None:
+                limit = max(int(req_cnt), 5)
+            else:
+                limit = 12
+
+            # If user says "Ganti menjadi satu saja" while loc/cats are in memory and no new loc/cats in message
+            if (
+                req_cnt is not None
+                and qty_mode in ("exact", "max")
+                and not slots.get("location")
+                and not slots.get("categories")
+                and state.get("last_shown_df")
+            ):
+                res = pd.DataFrame(state["last_shown_df"][:limit])
+            else:
+                res = search_destinations(self.df, location=loc, categories=cats, budget=budget, exclude=excl, limit=limit)
+
+            # Enforce post-filtering limit strictly
+            if qty_mode in ("exact", "max") and req_cnt is not None and len(res) > limit:
+                res = res.head(limit).reset_index(drop=True)
+
             if res.empty:
-                return f"Belum ditemukan destinasi yang cocok di **{loc or ''}** untuk kategori tersebut.", pd.DataFrame(), intent, conf, state
+                return (
+                    f"Data destinasi tidak tersedia di **{loc or ''}** untuk kategori tersebut. "
+                    "Saya tidak mengganti kategori atau lokasi secara otomatis; silakan coba kategori atau kota lain.",
+                    pd.DataFrame(),
+                    intent,
+                    conf,
+                    state,
+                )
+
             state["last_shown"] = res["destination"].tolist()
+            state["last_shown_df"] = res.to_dict(orient="records")
             state["itinerary"] = {}
-            msg = "Ini beberapa rekomendasi tempat wisata"
+
+            # Validate & build accurate response
+            actual_cnt = len(res)
+            shortfall_note = ""
+            if qty_mode == "exact" and req_cnt is not None and actual_cnt < req_cnt:
+                shortfall_note = f"\n\n⚠️ **Catatan:** Hanya tersedia **{actual_cnt}** dari **{req_cnt}** destinasi yang diminta di dataset."
+            elif qty_mode == "min" and req_cnt is not None and actual_cnt < req_cnt:
+                shortfall_note = f"\n\n⚠️ **Catatan:** Minimal diminta **{req_cnt}**, namun di dataset hanya tersedia **{actual_cnt}** destinasi."
+
+            if actual_cnt == 1:
+                msg = "Berikut **1** rekomendasi destinasi"
+            else:
+                msg = f"Ini **{actual_cnt}** rekomendasi tempat wisata"
             if loc:
                 msg += f" di **{loc}**"
             if cats:
                 msg += f" dengan kategori **{', '.join(cats)}**"
-            msg += f" ({len(res)} tempat ditampilkan):"
+            msg += ":" + shortfall_note
+
             if loc and not cats:
                 state["last_mode"] = "city_only"
                 msg += "\n\nMau pilih **kategori** tertentu (bisa digabung, mis. *alam dan kuliner*) atau sekalian dibuatkan **itinerary**?"

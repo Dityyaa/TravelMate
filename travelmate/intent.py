@@ -89,6 +89,15 @@ def resolve_intent(
     if has_itin and slots.get("day_rules"):
         return "modify_itinerary", max(ml_conf, 0.94)
 
+    # 0b. Quantity-based follow-up on search recommendations (when no active itinerary)
+    if not has_itin and state.get("last_shown"):
+        if slots.get("quantity_mode") == "add":
+            return "add_destination", max(ml_conf, 0.90)
+        if slots.get("requested_count") is not None and not slots.get("day_rules"):
+            if slots.get("categories"):
+                return "search_category", max(ml_conf, 0.90)
+            return "recommend_destination", max(ml_conf, 0.90)
+
     # 1. Explicit budget change (check before generic 'ubah' -> replace_destination)
     if slots.get("budget") is not None and (
         has_itin or any(w in q for w in ["budget", "anggaran", "biaya", "uang", "buat ulang"])
