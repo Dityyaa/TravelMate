@@ -1,6 +1,7 @@
 import os
 import re
 import math
+import difflib
 import joblib
 import pandas as pd
 import streamlit as st
@@ -68,7 +69,10 @@ CITY_ALIASES = {
     "toba": "Danau Toba",
 }
 
-KNOWN_PLACES = list(CITY_BBOXES.keys()) + list(CITY_ALIASES.keys())
+ITINERARY_KEYWORDS = ["itinerary", "itinerari", "itinery", "initeri", "jadwal", "rencana", "rundown"]
+DECLINE_KEYWORDS = ["tidak", "nggak", "ngga", "gausah", "enggak", "cukup", "sudah"]
+GREETING_KEYWORDS = ["halo", "hallo", "hai", "hello", "permisi", "pagi", "siang", "sore", "malam"]
+THANKS_KEYWORDS = ["terima", "makasih", "mksh", "thanks", "thank"]
 
 
 @st.cache_data
@@ -105,22 +109,72 @@ def normalize_query(text: str) -> str:
     return re.sub(r"\s+", " ", str(text).lower()).strip()
 
 
+def _tokenize(text: str):
+    return re.findall(r"[a-z0-9]+", normalize_query(text))
+
+
+def _fuzzy_any(tokens, targets, cutoff=0.72) -> bool:
+    for tok in tokens:
+        if len(tok) < 3:
+            continue
+        if difflib.get_close_matches(tok, targets, n=1, cutoff=cutoff):
+            return True
+    return False
+
+
 def extract_city(text: str):
     q = normalize_query(text)
+    # 1. Exact alias & exact city name
     for alias, canonical in CITY_ALIASES.items():
         if re.search(rf"\b{re.escape(alias)}\b", q):
             return canonical
     for place in CITY_BBOXES:
         if place.lower() in q:
             return place
-    return None
+
+    # 2. Fuzzy match (typo tolerance) pada unigram & bigram
+    tokens = _tokenize(text)
+    candidates = tokens + [f"{tokens[i]} {tokens[i+1]}" for i in range(len(tokens) - 1)]
+    all_city_lookup = {name.lower(): name for name in CITY_BBOXES}
+    all_city_lookup.update(CITY_ALIASES)
+    city_keys = list(all_city_lookup.keys())
+
+    best_match = None
+    best_score = 0.0
+    for cand in candidates:
+        if len(cand) < 4:
+            continue
+        matches = difflib.get_close_matches(cand, city_keys, n=1, cutoff=0.72)
+        if matches:
+            score = difflib.SequenceMatcher(None, cand, matches[0]).ratio()
+            if score > best_score:
+                best_score = score
+                best_match = all_city_lookup[matches[0]]
+    return best_match
 
 
 def extract_category(text: str):
     q = normalize_query(text)
+    # 1. Exact keyword match
     for category, words in CATEGORY_SYNONYMS.items():
         if any(re.search(rf"\b{re.escape(word)}\b", q) or word in q for word in words):
             return category
+
+    # 2. Fuzzy match (typo tolerance, misal 'patai', 'alamm', 'sejarh', 'musem')
+    tokens = _tokenize(text)
+    word_to_cat = {}
+    for category, words in CATEGORY_SYNONYMS.items():
+        word_to_cat[category] = category
+        for w in words:
+            word_to_cat[w] = category
+    vocab = list(word_to_cat.keys())
+
+    for tok in tokens:
+        if len(tok) < 4:
+            continue
+        matches = difflib.get_close_matches(tok, vocab, n=1, cutoff=0.74)
+        if matches:
+            return word_to_cat[matches[0]]
     return None
 
 
@@ -167,7 +221,16 @@ def search_destinations(df: pd.DataFrame, city=None, category=None, keyword=None
             | result["description"].fillna("").str.contains(kw, case=False, regex=False)
             | result["address"].fillna("").str.contains(kw, case=False, regex=False)
         )
-        result = result[kw_mask]
+        exact_res = result[kw_mask]
+        if not exact_res.empty:
+            result = exact_res
+        else:
+            # Fallback fuzzy match untuk nama destinasi yang typo (misal 'borobdur')
+            kw_low = kw.lower()
+            scores = result["destination"].fillna("").str.lower().apply(
+                lambda name: difflib.SequenceMatcher(None, kw_low, name).ratio()
+            )
+            result = result[scores >= 0.65].assign(_sim=scores[scores >= 0.65]).sort_values("_sim", ascending=False)
 
     columns = [
         "destination", "category", "city", "province", "address",
@@ -225,42 +288,52 @@ def run_conversational_agent(user_text: str, df: pd.DataFrame, backend: str, tfi
         return "Dataset destinasi belum tersedia.", pd.DataFrame(), "error", 0.0, ctx
 
     q = normalize_query(user_text)
+    tokens = _tokenize(user_text)
     intent, confidence = predict_intent(user_text, backend, tfidf_model, ib_tokenizer, ib_model)
 
     mentioned_city = extract_city(user_text)
     mentioned_category = extract_category(user_text)
     days_match = re.search(r"(\d+)\s*hari", q)
+
     wants_itinerary = (
         intent == "create_itinerary"
-        or any(w in q for w in ["itinerary", "jadwal", "rencana perjalanan", "rundown"])
+        or "rencana perjalanan" in q
+        or _fuzzy_any(tokens, ITINERARY_KEYWORDS, cutoff=0.68)
         or (days_match is not None)
     )
-    declines = any(w in q for w in ["tidak", "nggak", "gak usah", "enggak", "cukup", "itu aja", "sudah"])
+    declines = (
+        "gak usah" in q
+        or "itu aja" in q
+        or _fuzzy_any(tokens, DECLINE_KEYWORDS, cutoff=0.78)
+    )
+    is_greeting = intent == "greeting" or _fuzzy_any(tokens, GREETING_KEYWORDS, cutoff=0.78)
+    is_thanks = intent == "thanks" or _fuzzy_any(tokens, THANKS_KEYWORDS, cutoff=0.75)
 
     # Update konteks percakapan agar ngalir antar-giliran
     if mentioned_city:
         ctx["city"] = mentioned_city
-        # Reset kategori jika user berpindah ke kota baru tanpa menyebut kategori
         if not mentioned_category:
             ctx["category"] = None
     if mentioned_category:
         ctx["category"] = mentioned_category
+    ctx["last_mode"] = None
 
     active_city = ctx.get("city")
     active_category = ctx.get("category")
 
-    # Jika user menolak tawaran lanjutan (mis. tidak perlu itinerary/kategori)
     if declines and not mentioned_city and not mentioned_category and not wants_itinerary:
+        ctx["last_mode"] = "done"
         return "Siap! Kalau nanti butuh rekomendasi kota lain atau mau tanya tempat tertentu, kabari aja ya.", pd.DataFrame(), intent, confidence, ctx
 
-    # Sapaan / terima kasih / bantuan (tanpa kota/kategori)
-    if intent == "greeting" and not mentioned_city and not mentioned_category:
-        return "Halo! 👋 Lagi pengen jalan-jalan ke kota mana nih?", pd.DataFrame(), intent, confidence, ctx
+    if is_greeting and not mentioned_city and not mentioned_category and not wants_itinerary:
+        ctx["last_mode"] = "greeting"
+        return "Halo! 👋 Lagi pengen jalan-jalan ke kota mana nih?", pd.DataFrame(), "greeting", confidence, ctx
 
-    if intent == "thanks" and not mentioned_city and not mentioned_category:
-        return "Sama-sama! Semoga liburannya seru ya.", pd.DataFrame(), intent, confidence, ctx
+    if is_thanks and not mentioned_city and not mentioned_category:
+        ctx["last_mode"] = "done"
+        return "Sama-sama! Semoga liburannya seru ya.", pd.DataFrame(), "thanks", confidence, ctx
 
-    if intent == "help" and not mentioned_city and not mentioned_category:
+    if intent == "help" and not mentioned_city and not mentioned_category and not wants_itinerary:
         return (
             "Kamu bisa langsung sebutin nama kota tujuanmu, misalnya *'Bandung'*, *'Bali'*, atau *'Yogyakarta'* — nanti kita lanjutin pelan-pelan dari situ.",
             pd.DataFrame(),
@@ -269,7 +342,7 @@ def run_conversational_agent(user_text: str, df: pd.DataFrame, backend: str, tfi
             ctx,
         )
 
-    # Jika user meminta itinerary (baik langsung maupun sebagai lanjutan dari kota sebelumnya)
+    # Jika user meminta itinerary (baik langsung maupun lanjutan dari kota sebelumnya)
     if wants_itinerary:
         days = int(days_match.group(1)) if days_match else 2
         if not active_city:
@@ -281,6 +354,7 @@ def run_conversational_agent(user_text: str, df: pd.DataFrame, backend: str, tfi
                 ctx,
             )
         text_out, chosen_df = create_itinerary(df, city=active_city, days=days, category=active_category)
+        ctx["last_mode"] = "itinerary"
         header = f"Ini rencana perjalanan **{days} hari** di **{active_city}**"
         if active_category:
             header += f" (kategori **{active_category}**)"
@@ -301,29 +375,26 @@ def run_conversational_agent(user_text: str, df: pd.DataFrame, backend: str, tfi
                 ctx,
             )
 
-        msg = f"Ini beberapa rekomendasi tempat wisata"
+        msg = "Ini beberapa rekomendasi tempat wisata"
         if active_city:
             msg += f" di **{active_city}**"
         if active_category:
             msg += f" dengan kategori **{active_category}**"
         msg += f" ({len(results)} tempat ditampilkan):"
 
-        # Tanyakan secara natural sebagai langkah lanjutan
         if active_city and not active_category:
-            msg += "\n\nApakah ingin difilter ke **kategori** tertentu (misalnya *alam, pantai, kuliner, sejarah, keluarga*), atau mau sekalian dibuatkan **itinerary**?"
+            ctx["last_mode"] = "city_only"
+            msg += "\n\nMau lanjut pilih **kategori** tertentu atau sekalian saya buatkan **itinerary**? Pilih opsi di bawah atau ketik langsung ya:"
         elif active_city and active_category:
-            msg += "\n\nMau sekalian saya susunkan **itinerary** perjalanannya, atau cari kategori lain?"
+            ctx["last_mode"] = "city_category"
+            msg += "\n\nMau sekalian saya susunkan **itinerary** perjalanannya, atau ganti kategori?"
+        else:
+            ctx["last_mode"] = "category_only"
+            msg += "\n\nMau difilter ke kota mana nih?"
 
         return msg, results, intent, confidence, ctx
 
-    # Info destinasi spesifik
-    if intent == "destination_info":
-        mask = df["destination"].fillna("").str.lower().apply(lambda name: bool(name) and name in q)
-        results = df[mask].head(5)
-        if not results.empty:
-            return f"Informasi destinasi yang ditemukan ({len(results)} hasil):", results, intent, confidence, ctx
-
-    # Fallback pencarian kata kunci bebas di nama destinasi
+    # Info destinasi spesifik atau typo nama tempat
     kw_results = search_destinations(df, keyword=user_text, limit=10)
     if not kw_results.empty:
         return f"Saya menemukan {len(kw_results)} tempat yang cocok dengan pencarianmu:", kw_results, intent, confidence, ctx
@@ -335,6 +406,35 @@ def run_conversational_agent(user_text: str, df: pd.DataFrame, backend: str, tfi
         confidence,
         ctx,
     )
+
+
+def get_followup_suggestions(ctx: dict):
+    mode = ctx.get("last_mode")
+    city = ctx.get("city")
+    if mode == "city_only" and city:
+        return [
+            ("🌿 Kategori Alam", "alam"),
+            ("🏛️ Kategori Sejarah", "sejarah"),
+            ("🏖️ Kategori Pantai", "pantai"),
+            ("👨‍👩‍👧 Wisata Keluarga", "keluarga"),
+            ("📅 Buatkan Itinerary 2 Hari", "buatkan itinerary 2 hari"),
+        ]
+    if mode == "city_category" and city:
+        return [
+            ("📅 Itinerary 1 Hari", "buatkan itinerary 1 hari"),
+            ("📅 Itinerary 2 Hari", "buatkan itinerary 2 hari"),
+            ("📅 Itinerary 3 Hari", "buatkan itinerary 3 hari"),
+            ("🌿 Kategori Alam", "alam"),
+            ("🏛️ Kategori Sejarah", "sejarah"),
+        ]
+    if mode == "itinerary" and city:
+        return [
+            ("📅 Ubah jadi 3 Hari", "buatkan itinerary 3 hari"),
+            ("🌿 Filter Alam", "alam"),
+            ("🏛️ Filter Sejarah", "sejarah"),
+            ("📍 Cari Kota Lain (Bali)", "Bali"),
+        ]
+    return []
 
 
 # --- Load Resources ---
@@ -389,7 +489,7 @@ tab_chat, tab_explore, tab_itinerary, tab_eval = st.tabs([
 # --- TAB 1: Chat Assistant ---
 with tab_chat:
     if "chat_ctx" not in st.session_state:
-        st.session_state.chat_ctx = {"city": None, "category": None, "days": None}
+        st.session_state.chat_ctx = {"city": None, "category": None, "days": None, "last_mode": None}
 
     if "messages" not in st.session_state:
         st.session_state.messages = [
@@ -402,15 +502,10 @@ with tab_chat:
         ]
 
     sample_cols = st.columns(4)
-    sample_prompts = [
-        "Bandung",
-        "Bali",
-        "Yogyakarta",
-        "Jakarta",
-    ]
+    sample_prompts = ["Bandung", "Bali", "Yogyakarta", "Jakarta"]
     clicked_prompt = None
     for col, prompt_text in zip(sample_cols, sample_prompts):
-        if col.button(f"📍 {prompt_text}", use_container_width=True):
+        if col.button(f"📍 {prompt_text}", key=f"quick_city_{prompt_text}", use_container_width=True):
             clicked_prompt = prompt_text
 
     for msg in st.session_state.messages:
@@ -425,12 +520,17 @@ with tab_chat:
                     if not map_df.empty:
                         st.map(map_df)
 
+    # Tombol lanjutan dinamis sesuai konteks percakapan terakhir
+    suggestions = get_followup_suggestions(st.session_state.chat_ctx)
+    if suggestions:
+        sug_cols = st.columns(len(suggestions))
+        for idx, (label, payload) in enumerate(suggestions):
+            if sug_cols[idx].button(label, key=f"sug_{idx}_{len(st.session_state.messages)}", use_container_width=True):
+                clicked_prompt = payload
+
     user_prompt = st.chat_input("Tulis tujuanmu atau ngobrol santai aja...") or clicked_prompt
     if user_prompt:
         st.session_state.messages.append({"role": "user", "content": user_prompt, "df": None, "meta": None})
-        with st.chat_message("user"):
-            st.markdown(user_prompt)
-
         reply_text, reply_df, intent, conf, new_ctx = run_conversational_agent(
             user_prompt,
             destinations_df,
@@ -448,15 +548,7 @@ with tab_chat:
             "df": reply_df,
             "meta": meta_info,
         })
-        with st.chat_message("assistant"):
-            st.markdown(reply_text)
-            st.caption(meta_info)
-            if not reply_df.empty:
-                st.dataframe(reply_df, use_container_width=True, hide_index=True)
-                if {"latitude", "longitude"}.issubset(reply_df.columns):
-                    map_df = reply_df[["latitude", "longitude"]].dropna()
-                    if not map_df.empty:
-                        st.map(map_df)
+        st.rerun()
 
 # --- TAB 2: Explore Destinations ---
 with tab_explore:
