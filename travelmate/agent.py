@@ -15,6 +15,7 @@ from .itinerary_manager import (
     apply_category_quantity_constraint,
     apply_each_category_limit,
     apply_total_itinerary_limit,
+    optimize_itinerary_route,
     add_to_itinerary,
     remove_from_itinerary,
     replace_in_itinerary,
@@ -223,6 +224,22 @@ class TravelMateAgent:
             state["last_mode"] = "itinerary"
             out_df = itinerary_to_dataframe(new_itin)
             return f"{action_msg}\n\n{format_itinerary(new_itin)}", out_df, intent, conf, state
+
+        # 4b. Route optimization on active itinerary ("urutkan rute terdekat" / "optimasi rute")
+        if itin and any(p in user_text.lower() for p in ["rute terdekat", "optimasi rute", "urutkan rute", "paling dekat"]):
+            opt_itin, day_dists = optimize_itinerary_route(itin)
+            state["itinerary"] = opt_itin
+            state["selected_destinations"] = [x["destination"] for items in opt_itin.values() for x in items]
+            state["last_mode"] = "itinerary"
+            out_df = itinerary_to_dataframe(opt_itin)
+            total_km = sum(day_dists.values())
+            return (
+                f"Rute itinerary di **{loc}** sudah diurutkan berdasarkan jarak Haversine terdekat (total estimasi ~{total_km:.1f} km):\n\n{format_itinerary(opt_itin)}",
+                out_df,
+                "modify_itinerary",
+                max(conf, 0.92),
+                state,
+            )
 
         # 4. Modify specific day(s) in itinerary (count, category, or both)
         if intent == "modify_itinerary":

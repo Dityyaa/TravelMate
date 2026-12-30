@@ -1,3 +1,4 @@
+import math
 import difflib
 from typing import Dict, List, Optional, Tuple
 import pandas as pd
@@ -442,12 +443,74 @@ def format_itinerary(itinerary: ItineraryDict, include_disclaimer: bool = True) 
         return "Itinerary masih kosong."
     lines = []
     for d in sorted(itinerary.keys()):
-        lines.append(f"**Hari {d}:**")
+        dist_km = compute_day_distance_km(itinerary[d])
+        dist_lbl = f" — Estimasi jarak antar titik: ~{dist_km:.1f} km" if dist_km > 0 else ""
+        lines.append(f"**Hari {d}**{dist_lbl}:")
         for item in itinerary[d]:
             cat = item.get("category") or MISSING_INFO_TEXT
             fee = item.get("entrance_fee")
             fee_str = f" | Tiket: {fee}" if (fee is not None and not pd.isna(fee) and str(fee).strip() != "") else ""
             lines.append(f"- {item['destination']} (`{cat}`{fee_str})")
     if include_disclaimer:
-        lines.append("\n_Catatan: Pengelompokan destinasi disusun per hari berdasarkan kategori & ketersediaan data, bukan optimasi rute jarak atau waktu tempuh._")
+        lines.append("\n_Catatan: Jarak dihitung menggunakan rumus Haversine (garis lurus antar koordinat OpenStreetMap), bukan jarak tempuh jalan raya._")
     return "\n".join(lines)
+
+
+def haversine_km(lat1: float, lon1: float, lat2: float, lon2: float) -> float:
+    r = 6371.0
+    p1, p2 = math.radians(lat1), math.radians(lat2)
+    dlat = math.radians(lat2 - lat1)
+    dlon = math.radians(lon2 - lon1)
+    a = math.sin(dlat / 2) ** 2 + math.cos(p1) * math.cos(p2) * math.sin(dlon / 2) ** 2
+    return 2 * r * math.asin(math.sqrt(a))
+
+
+def compute_day_distance_km(items: List[Dict]) -> float:
+    coords = [
+        (float(it["latitude"]), float(it["longitude"]))
+        for it in items
+        if it.get("latitude") is not None and it.get("longitude") is not None
+        and not pd.isna(it.get("latitude")) and not pd.isna(it.get("longitude"))
+    ]
+    if len(coords) < 2:
+        return 0.0
+    total = 0.0
+    for i in range(len(coords) - 1):
+        total += haversine_km(coords[i][0], coords[i][1], coords[i + 1][0], coords[i + 1][1])
+    return round(total, 2)
+
+
+def optimize_itinerary_route(itinerary: ItineraryDict) -> Tuple[ItineraryDict, Dict[int, float]]:
+    """Reorder destinations within each day using Nearest-Neighbor Haversine heuristic."""
+    optimized: ItineraryDict = {}
+    day_distances: Dict[int, float] = {}
+    for d in sorted(itinerary.keys()):
+        items = list(itinerary[d])
+        if len(items) <= 2:
+            optimized[d] = items
+            day_distances[d] = compute_day_distance_km(items)
+            continue
+
+        remaining = list(items)
+        ordered = [remaining.pop(0)]
+        while remaining:
+            cur = ordered[-1]
+            c_lat, c_lon = cur.get("latitude"), cur.get("longitude")
+            if c_lat is None or c_lon is None or pd.isna(c_lat) or pd.isna(c_lon):
+                ordered.append(remaining.pop(0))
+                continue
+            best_idx = 0
+            best_dist = float("inf")
+            for idx, cand in enumerate(remaining):
+                k_lat, k_lon = cand.get("latitude"), cand.get("longitude")
+                if k_lat is None or k_lon is None or pd.isna(k_lat) or pd.isna(k_lon):
+                    continue
+                dist = haversine_km(float(c_lat), float(c_lon), float(k_lat), float(k_lon))
+                if dist < best_dist:
+                    best_dist = dist
+                    best_idx = idx
+            ordered.append(remaining.pop(best_idx))
+
+        optimized[d] = ordered
+        day_distances[d] = compute_day_distance_km(ordered)
+    return optimized, day_distances

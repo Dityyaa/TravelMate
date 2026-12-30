@@ -419,7 +419,19 @@ def run_tests():
     trend_unit = get_trending_recommendations(df, location="Bandung", preference="viral")
     assert len(trend_unit["items"]) > 0 and "status" in str(trend_unit["items"][0]["trend_status"]) or trend_unit["items"][0]["trend_status"]
 
-    print(f"ALL 57 AUTOMATED SCENARIO TESTS PASSED! (Backend: {backend})")
+    # G. Route Optimization (Haversine Nearest-Neighbor)
+    from travelmate.itinerary_manager import compute_day_distance_km, optimize_itinerary_route
+    sr = new_chat()
+    _, _, _, _, sr = ask(sr, "Buat itinerary 2 hari di Bandung wisata alam dan sejarah")
+    before_dist = compute_day_distance_km(sr["itinerary"][1])
+    opt_itin, day_dists = optimize_itinerary_route(sr["itinerary"])
+    assert day_dists[1] <= before_dist + 1e-6, "Optimized route distance must be <= unoptimized!"
+
+    reply, out_df, intent, _, sr = ask(sr, "urutkan rute terdekat")
+    assert intent == "modify_itinerary" and "Haversine" in reply
+    assert len(out_df) > 0
+
+    print(f"ALL 60 AUTOMATED SCENARIO TESTS PASSED! (Backend: {backend})")
 
 
 if __name__ == "__main__":

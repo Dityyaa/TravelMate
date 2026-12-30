@@ -9,8 +9,9 @@ from travelmate.config import (
 )
 from travelmate.recommender import load_destinations_df, search_destinations
 from travelmate.intent import IntentClassifier
-from travelmate.itinerary_manager import create_itinerary, itinerary_to_dataframe, format_itinerary
+from travelmate.itinerary_manager import create_itinerary, itinerary_to_dataframe, format_itinerary, optimize_itinerary_route
 from travelmate.agent import TravelMateAgent, create_initial_state
+from travelmate.slot_filling import extract_slots
 
 st.set_page_config(
     page_title="AI TravelMate — Conversational Travel Agent",
@@ -51,6 +52,7 @@ def get_followup_suggestions(state: dict):
         return [
             ("➕ Tambah 1 Hari", "tambah 1 hari lagi"),
             ("➖ Kurangi jadi 1 Hari", "kurangi menjadi 1 hari"),
+            ("🧭 Optimasi Rute", "urutkan rute terdekat"),
             ("🔄 Ganti Hari ke-2", "saya tidak cocok dengan hari ke 2"),
             ("🔄 Ganti Destinasi Terakhir", "ganti destinasi terakhir dengan wisata sejarah"),
         ]
@@ -151,6 +153,15 @@ with tab_chat:
             if sug_cols[idx].button(label, key=f"sug_{idx}_{len(st.session_state.messages)}", use_container_width=True):
                 st.session_state["_pending_prompt"] = payload
 
+    if st.session_state.agent_state.get("itinerary"):
+        active_itin_txt = format_itinerary(st.session_state.agent_state["itinerary"])
+        st.download_button(
+            "⬇️ Unduh Itinerary Aktif (.txt)",
+            data=active_itin_txt.encode("utf-8"),
+            file_name="travelmate_itinerary.txt",
+            mime="text/plain",
+        )
+
     typed_prompt = st.chat_input("Tulis tujuanmu, ubah itinerary, atau komplain jika kurang cocok...")
     user_prompt = typed_prompt or st.session_state.pop("_pending_prompt", None)
 
@@ -234,9 +245,17 @@ with tab_itinerary:
         if not itin_dict:
             st.warning("Belum ada destinasi yang cocok di dataset. Coba kota atau kategori lain.")
         else:
-            st.markdown(format_itinerary(itin_dict))
+            itin_dict, _ = optimize_itinerary_route(itin_dict)
+            itin_txt = format_itinerary(itin_dict)
+            st.markdown(itin_txt)
             itin_df = itinerary_to_dataframe(itin_dict)
             st.dataframe(itin_df, use_container_width=True, hide_index=True)
+            st.download_button(
+                "⬇️ Unduh Itinerary (.txt)",
+                data=itin_txt.encode("utf-8"),
+                file_name="travelmate_itinerary_planner.txt",
+                mime="text/plain",
+            )
             map_df = itin_df[["latitude", "longitude"]].dropna()
             if not map_df.empty:
                 st.map(map_df)
@@ -267,3 +286,37 @@ with tab_eval:
     with p2:
         if os.path.exists(cm_tf_25):
             st.image(cm_tf_25, caption="Confusion Matrix — TF-IDF + Logistic Regression (25 Intent)")
+
+    st.markdown("---")
+    st.subheader("🔬 Inspektor Pipeline NLP (Slang Normalizer + IndoBERT-Lite Tokenizer + Slot Filling)")
+    inspect_text = st.text_input(
+        "Uji kalimat formal atau bahasa gaul:",
+        value="Bro, rekomen tempat healing yg nggak terlalu rame di Bandung dong",
+    )
+    if inspect_text.strip():
+        insp_slots = extract_slots(inspect_text)
+        ml_int, ml_c = classifier.predict_raw(insp_slots["normalized_text"], selected_backend)
+        ic1, ic2 = st.columns(2)
+        with ic1:
+            st.write("**1. Normalisasi Bahasa Gaul & Negasi**")
+            st.json({
+                "original_text": insp_slots["original_text"],
+                "normalized_text": insp_slots["normalized_text"],
+                "slang_replacements": insp_slots["slang_replacements"],
+                "has_negation": insp_slots["has_negation"],
+            })
+            if classifier.ib_tokenizer is not None:
+                st.write("**2. Tokenisasi IndoBERT-Lite**")
+                st.code(str(classifier.ib_tokenizer.tokenize(insp_slots["normalized_text"])))
+        with ic2:
+            st.write(f"**3. Prediksi Intent ({selected_backend})**")
+            st.metric("Intent Terdeteksi", ml_int, f"Confidence: {ml_c:.2%}")
+            st.write("**4. Slot Terstruktur**")
+            st.json({
+                "location": insp_slots["location"],
+                "categories": insp_slots["categories"],
+                "travel_preferences": insp_slots["travel_preferences"],
+                "popularity_preference": insp_slots["popularity_preference"],
+                "requested_count": insp_slots["requested_count"],
+                "budget": insp_slots["budget"],
+            })
